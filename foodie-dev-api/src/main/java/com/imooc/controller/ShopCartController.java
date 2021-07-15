@@ -2,18 +2,20 @@ package com.imooc.controller;
 
 import com.imooc.pojo.bo.ShopcartBO;
 import com.imooc.utils.IMOOCJSONResult;
+import com.imooc.utils.JsonUtils;
+import com.imooc.utils.RedisOperator;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 购物车
@@ -22,7 +24,10 @@ import javax.servlet.http.HttpServletResponse;
 @Api(value = "购物车", tags = {"购物车接口相关的api"})
 @RestController
 @RequestMapping("shopcart")
-public class ShopCartController {
+public class ShopCartController extends BaseController {
+
+    @Autowired
+    private RedisOperator redisOperator;
 
     @ApiOperation(value = "添加商品到购物车", httpMethod = "POST")
     @PostMapping("add")
@@ -32,13 +37,31 @@ public class ShopCartController {
             HttpServletRequest request,
             HttpServletResponse response) {
         log.info("{}", shopcartBO);
-
         if (StringUtils.isBlank(userId)) {
             return IMOOCJSONResult.errorMsg("");
         }
 
-        //todo 前端用户在登录的情况下添加商品到购物差，会同步到redis
-
+        String shopcartListCache = redisOperator.get(FOODIE_SHOPCART + ":" + userId);
+        List<ShopcartBO> shopcartBOList = null;
+        if (StringUtils.isNoneBlank(shopcartListCache)) {
+            shopcartBOList = JsonUtils.jsonToList(shopcartListCache, ShopcartBO.class);
+            //判断新加的商品是否在购物车中。默认false
+            boolean isInShopcartBOList = false;
+            for (ShopcartBO sc : shopcartBOList) {
+                if (sc.getSpecId().equals(shopcartBO.getSpecId())) {
+                    sc.setBuyCounts(sc.getBuyCounts() + shopcartBO.getBuyCounts());
+                    isInShopcartBOList = true;
+                    break;
+                }
+            }
+            if (!isInShopcartBOList) {
+                shopcartBOList.add(shopcartBO);
+            }
+        } else {
+            shopcartBOList = new ArrayList<>();
+            shopcartBOList.add(shopcartBO);
+        }
+        redisOperator.set(FOODIE_SHOPCART + ":" + userId, JsonUtils.objectToJson(shopcartBOList));
         return IMOOCJSONResult.ok();
     }
 
@@ -53,7 +76,15 @@ public class ShopCartController {
             return IMOOCJSONResult.errorMsg("");
         }
 
-        //todo 前端用户在登录的情况下删除购车从中的商品，会同步到redis
+        String shopcartListCache = redisOperator.get(FOODIE_SHOPCART + ":" + userId);
+        List<ShopcartBO> shopcartBOList = null;
+        if (StringUtils.isNoneBlank(shopcartListCache)) {
+            shopcartBOList = JsonUtils.jsonToList(shopcartListCache, ShopcartBO.class);
+            shopcartBOList = shopcartBOList.stream()
+                    .filter(e -> !e.getSpecId().equals(itemSpecId))
+                    .collect(Collectors.toList());
+            redisOperator.set(FOODIE_SHOPCART + ":" + userId, JsonUtils.objectToJson(shopcartBOList));
+        }
 
         return IMOOCJSONResult.ok();
     }

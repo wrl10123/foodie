@@ -38,24 +38,34 @@ public class IndexController {
     @Autowired
     private RedisOperator redisOperator;
 
+    private static final String REDIS_PRE = "index:";
+
     @ApiOperation(value = "获取首页轮播图列表", httpMethod = "GET")
     @GetMapping("carousel")
     public IMOOCJSONResult carousel() {
         List<Carousel> carousels = null;
-        String carouselCache = redisOperator.get("carousel");
+        String carouselCache = redisOperator.get(REDIS_PRE + "carousel");
         if (StringUtils.isBlank(carouselCache)) {
             carousels = carouselService.queryAll(StatusEnum.YES.type);
-            redisOperator.set("carousel", JsonUtils.objectToJson(carousels));
+            redisOperator.set(REDIS_PRE + "carousel", JsonUtils.objectToJson(carousels));
         } else {
             carousels = JsonUtils.jsonToList(carouselCache, Carousel.class);
         }
         return IMOOCJSONResult.ok(carousels);
+
     }
 
     @ApiOperation(value = "获取商品分类(一级分类)", httpMethod = "GET")
     @GetMapping("cats")
     public IMOOCJSONResult cats() {
-        List<Category> categories = categoryService.queryAllRootLevelCat();
+        List<Category> categories = null;
+        String catsCache = redisOperator.get(REDIS_PRE + "cats");
+        if (StringUtils.isBlank(catsCache)) {
+            categories = categoryService.queryAllRootLevelCat();
+            redisOperator.set(REDIS_PRE + "cats", JsonUtils.objectToJson(categories));
+        } else {
+            categories = JsonUtils.jsonToList(catsCache, Category.class);
+        }
         return IMOOCJSONResult.ok(categories);
     }
 
@@ -67,7 +77,14 @@ public class IndexController {
         if (rootCatId == null) {
             return IMOOCJSONResult.errorMsg("");
         }
-        List<CategoryVO> subCatList = categoryService.getSubCatList(rootCatId);
+        List<CategoryVO> subCatList = null;
+        String catsCache = redisOperator.get(REDIS_PRE + "subCat:" + rootCatId);
+        if (StringUtils.isBlank(catsCache)) {
+            subCatList = categoryService.getSubCatList(rootCatId);
+            redisOperator.set(REDIS_PRE + "subCat:" + rootCatId, JsonUtils.objectToJson(subCatList));
+        } else {
+            subCatList = JsonUtils.jsonToList(catsCache, CategoryVO.class);
+        }
         return IMOOCJSONResult.ok(subCatList);
     }
 
@@ -79,7 +96,15 @@ public class IndexController {
         if (rootCatId == null) {
             return IMOOCJSONResult.errorMsg("");
         }
-        List<SimpleItemVO> sixNewItemsLazy = categoryService.getSixNewItemsLazy(rootCatId);
+
+        List<SimpleItemVO> sixNewItemsLazy = null;
+        String catsCache = redisOperator.get(REDIS_PRE + "sixNewItems:" + rootCatId);
+        if (StringUtils.isBlank(catsCache)) {
+            sixNewItemsLazy = categoryService.getSixNewItemsLazy(rootCatId);
+            redisOperator.set(REDIS_PRE + "sixNewItems:" + rootCatId, JsonUtils.objectToJson(sixNewItemsLazy));
+        } else {
+            sixNewItemsLazy = JsonUtils.jsonToList(catsCache, SimpleItemVO.class);
+        }
         return IMOOCJSONResult.ok(sixNewItemsLazy);
     }
 

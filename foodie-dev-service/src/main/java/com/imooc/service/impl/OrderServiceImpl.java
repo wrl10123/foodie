@@ -5,12 +5,8 @@ import com.imooc.enums.StatusEnum;
 import com.imooc.mapper.OrderItemsMapper;
 import com.imooc.mapper.OrderStatusMapper;
 import com.imooc.mapper.OrdersMapper;
-import com.imooc.pojo.Items;
-import com.imooc.pojo.ItemsSpec;
-import com.imooc.pojo.OrderItems;
-import com.imooc.pojo.OrderStatus;
-import com.imooc.pojo.Orders;
-import com.imooc.pojo.UserAddress;
+import com.imooc.pojo.*;
+import com.imooc.pojo.bo.ShopcartBO;
 import com.imooc.pojo.bo.SubmitOrderBO;
 import com.imooc.pojo.vo.MerchantOrderVO;
 import com.imooc.pojo.vo.OrderVO;
@@ -24,8 +20,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class OrderServiceImpl implements OrderService {
@@ -45,7 +43,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public OrderVO createOrder(SubmitOrderBO submitOrderBO) {
+    public OrderVO createOrder(SubmitOrderBO submitOrderBO, List<ShopcartBO> shopcartList) {
         String userId = submitOrderBO.getUserId();
         //获取用户地址详细信息
         UserAddress address = addressService.queryUserAddress(
@@ -58,12 +56,18 @@ public class OrderServiceImpl implements OrderService {
         Integer totalAmount = 0;    //原价
         Integer realPayAmount = 0;  //优惠后的实际支付累计
         Integer postAmount = 0;     //邮费
+        List<ShopcartBO> toBeRemoveShopcartList = new ArrayList<>();
         for (String itemSplitId : itemSplitIdArr) {
             //1.1 根据规格id，查询规格的价格详情，获取价格
             ItemsSpec itemsSpec = itemService.queryItemsBySpecId(itemSplitId);
 
-            //todo 从redis里获取购物车中商品的数据
-            int buyCounts = 1;
+            //从缓存中拿到的购物车列表
+            ShopcartBO shopcartBO = shopcartList.stream()
+                    .filter(e -> e.getSpecId().equals(itemSplitId))
+                    .collect(Collectors.toList())
+                    .get(0);
+            int buyCounts = shopcartBO.getBuyCounts();
+            toBeRemoveShopcartList.add(shopcartBO);
 
             totalAmount += itemsSpec.getPriceNormal() * buyCounts;
             realPayAmount += itemsSpec.getPriceDiscount() * buyCounts;
