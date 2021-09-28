@@ -1,6 +1,7 @@
 package com.imooc.controller;
 
 import com.imooc.pojo.Users;
+import com.imooc.pojo.UsersVO;
 import com.imooc.pojo.bo.ShopcartBO;
 import com.imooc.pojo.bo.UserBO;
 import com.imooc.service.UsersService;
@@ -8,12 +9,14 @@ import com.imooc.utils.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -71,18 +74,24 @@ public class PassportController extends BaseController {
         if (!StringUtils.equals(password, confirmPassword)) {
             return IMOOCJSONResult.errorMsg("两次密码不一致");
         }
-        Users users = usersService.createUser(userBO);
-        //隐藏部分属性
-        setNullPreperty(users);
+        Users userResult = usersService.createUser(userBO);
+
+        //存入redis
+        String uuid = UUID.randomUUID().toString().trim();
+        redisOperator.set(REDIS_USER_TOKEN + ":" + userResult.getId(), uuid);
+
+        UsersVO usersVO = new UsersVO();
+        BeanUtils.copyProperties(userResult, usersVO);
+        usersVO.setUserUniqueToken(uuid);
+
         //设置cookie
         CookieUtils.setCookie(request, response, "user",
-                JsonUtils.objectToJson(users), true);
+                JsonUtils.objectToJson(usersVO), true);
 
-        //todo 生成用户token，存入redis
         //同步购物车数据
-        syncShopCartData(users.getId(), request, response);
+        syncShopCartData(usersVO.getId(), request, response);
 
-        return IMOOCJSONResult.ok(users);
+        return IMOOCJSONResult.ok();
     }
 
     @ApiOperation(value = "用户登录", httpMethod = "POST")
@@ -98,20 +107,24 @@ public class PassportController extends BaseController {
             return IMOOCJSONResult.errorMsg("用户名或密码不能为空");
         }
         String md5Password = MD5Utils.getMD5Str(userBO.getPassword());
-        Users users = usersService.queryUserForLogin(userBO.getUsername(), md5Password);
-        if (users == null) {
+        Users userResult = usersService.queryUserForLogin(userBO.getUsername(), md5Password);
+        if (userResult == null) {
             return IMOOCJSONResult.errorMsg("用户名或密码错误");
         }
-        //隐藏部分属性
-        setNullPreperty(users);
+        //存入redis
+        String uuid = UUID.randomUUID().toString().trim();
+        redisOperator.set(REDIS_USER_TOKEN + ":" + userResult.getId(), uuid);
+
+        UsersVO usersVO = new UsersVO();
+        BeanUtils.copyProperties(userResult, usersVO);
+        usersVO.setUserUniqueToken(uuid);
+
         //设置cookie
         CookieUtils.setCookie(request, response, "user",
-                JsonUtils.objectToJson(users), true);
-
-        //todo 生成用户token，存入redis
+                JsonUtils.objectToJson(usersVO), true);
         //同步购物车数据
-        syncShopCartData(users.getId(), request, response);
-        return IMOOCJSONResult.ok(users);
+        syncShopCartData(userResult.getId(), request, response);
+        return IMOOCJSONResult.ok(userResult);
     }
 
     /**
@@ -137,7 +150,7 @@ public class PassportController extends BaseController {
                 List<ShopcartBO> shopCartListRedis = JsonUtils.jsonToList(shopCartRedis, ShopcartBO.class);
                 List<ShopcartBO> shopCartListCookie = JsonUtils.jsonToList(shopCartCookie, ShopcartBO.class);
                 List<String> specIdsCookie = shopCartListCookie.stream()
-                        .map(e -> e.getSpecId()).collect(Collectors.toList());
+                        .map(ShopcartBO::getSpecId).collect(Collectors.toList());
                 for (ShopcartBO scRedis : shopCartListRedis) {
                     if (!specIdsCookie.contains(scRedis.getSpecId())) {
                         shopCartListCookie.add(scRedis);
@@ -165,7 +178,9 @@ public class PassportController extends BaseController {
         CookieUtils.deleteCookie(request, response, "user");
         // 用户退出登录，清除购物车
         CookieUtils.deleteCookie(request, response, FOODIE_SHOPCART);
-        // todo 分布式会话，清除登录信息
+
+        redisOperator.del(REDIS_USER_TOKEN + ":" + userId);
+
         return IMOOCJSONResult.ok();
     }
 

@@ -1,8 +1,6 @@
 package com.imooc.utils;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataAccessException;
-import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.StringRedisConnection;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -26,9 +24,6 @@ public class RedisOperator {
 
     /**
      * 实现命令：TTL key，以秒为单位，返回给定 key的剩余生存时间(TTL, time to live)。
-     *
-     * @param key
-     * @return
      */
     public long ttl(String key) {
         return redisTemplate.getExpire(key);
@@ -100,7 +95,18 @@ public class RedisOperator {
      * @return value
      */
     public String get(String key) {
-        return (String) redisTemplate.opsForValue().get(key);
+        return redisTemplate.opsForValue().get(key);
+    }
+
+    /**
+     * 批量查询
+     * 实现命令：GET key，返回 key所关联的字符串值。
+     *
+     * @param keys
+     * @return value
+     */
+    public List<String> get(List<String> keys) {
+        return redisTemplate.opsForValue().multiGet(keys);
     }
 
     /**
@@ -124,19 +130,14 @@ public class RedisOperator {
 //		nginx -> keepalive
 //		redis -> pipeline
 
-        List<Object> result = redisTemplate.executePipelined(new RedisCallback<String>() {
-            @Override
-            public String doInRedis(RedisConnection connection) throws DataAccessException {
-                StringRedisConnection src = (StringRedisConnection) connection;
+        return redisTemplate.executePipelined((RedisCallback<String>) connection -> {
+            StringRedisConnection src = (StringRedisConnection) connection;
 
-                for (String k : keys) {
-                    src.get(k);
-                }
-                return null;
+            for (String k : keys) {
+                src.get(k);
             }
+            return null;
         });
-
-        return result;
     }
 
 
@@ -204,7 +205,7 @@ public class RedisOperator {
      * @return 列表key的头元素。
      */
     public String lpop(String key) {
-        return (String) redisTemplate.opsForList().leftPop(key);
+        return redisTemplate.opsForList().leftPop(key);
     }
 
     /**
