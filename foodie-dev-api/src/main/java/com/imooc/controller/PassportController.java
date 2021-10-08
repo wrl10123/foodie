@@ -76,13 +76,7 @@ public class PassportController extends BaseController {
         }
         Users userResult = usersService.createUser(userBO);
 
-        //存入redis
-        String uuid = UUID.randomUUID().toString().trim();
-        redisOperator.set(REDIS_USER_TOKEN + ":" + userResult.getId(), uuid);
-
-        UsersVO usersVO = new UsersVO();
-        BeanUtils.copyProperties(userResult, usersVO);
-        usersVO.setUserUniqueToken(uuid);
+        UsersVO usersVO = setTokenUser(userResult);
 
         //设置cookie
         CookieUtils.setCookie(request, response, "user",
@@ -111,13 +105,7 @@ public class PassportController extends BaseController {
         if (userResult == null) {
             return IMOOCJSONResult.errorMsg("用户名或密码错误");
         }
-        //存入redis
-        String uuid = UUID.randomUUID().toString().trim();
-        redisOperator.set(REDIS_USER_TOKEN + ":" + userResult.getId(), uuid);
-
-        UsersVO usersVO = new UsersVO();
-        BeanUtils.copyProperties(userResult, usersVO);
-        usersVO.setUserUniqueToken(uuid);
+        UsersVO usersVO = setTokenUser(userResult);
 
         //设置cookie
         CookieUtils.setCookie(request, response, "user",

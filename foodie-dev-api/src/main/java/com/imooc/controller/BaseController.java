@@ -2,8 +2,11 @@ package com.imooc.controller;
 
 import com.imooc.pojo.Orders;
 import com.imooc.pojo.Users;
+import com.imooc.pojo.UsersVO;
 import com.imooc.service.center.MyOrdersService;
 import com.imooc.utils.IMOOCJSONResult;
+import com.imooc.utils.RedisOperator;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
@@ -11,6 +14,7 @@ import org.springframework.validation.FieldError;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class BaseController {
 
@@ -31,6 +35,8 @@ public class BaseController {
 
     @Autowired
     public MyOrdersService myOrdersService;
+    @Autowired
+    private RedisOperator redisOperator;
 
     /**
      * 校验订单是否存在
@@ -45,19 +51,6 @@ public class BaseController {
             return IMOOCJSONResult.errorMsg("订单不存在");
         }
         return IMOOCJSONResult.ok(orders);
-    }
-
-    /**
-     * 用户属性设空
-     *
-     * @param users
-     */
-    public void setNullPreperty(Users users) {
-        users.setPassword(null);
-        users.setMobile(null);
-        users.setEmail(null);
-        users.setCreatedTime(null);
-        users.setUpdatedTime(null);
     }
 
     /**
@@ -77,4 +70,19 @@ public class BaseController {
         return errorMap;
     }
 
+    /**
+     *
+     * @param userResult
+     * @return
+     */
+    public UsersVO setTokenUser(Users userResult) {
+        //存入redis
+        String uuid = UUID.randomUUID().toString().trim();
+        redisOperator.set(REDIS_USER_TOKEN + ":" + userResult.getId(), uuid);
+
+        UsersVO usersVO = new UsersVO();
+        BeanUtils.copyProperties(userResult, usersVO);
+        usersVO.setUserUniqueToken(uuid);
+        return usersVO;
+    }
 }
