@@ -3,6 +3,7 @@ package com.imooc.utils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
 import java.util.List;
@@ -32,7 +33,7 @@ public class JsonUtils {
         } catch (JsonProcessingException e) {
             e.printStackTrace();
         }
-        return null;
+        return StringUtils.EMPTY;
     }
 
     /**
