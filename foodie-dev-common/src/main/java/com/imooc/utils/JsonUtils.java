@@ -3,6 +3,7 @@ package com.imooc.utils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
@@ -16,6 +17,7 @@ import java.util.List;
  * Copyright: Copyright (c)
  * Company: www.imooc.com
  */
+@Slf4j
 public class JsonUtils {
 
     // 定义jackson对象
@@ -64,6 +66,7 @@ public class JsonUtils {
         try {
             return MAPPER.readValue(jsonData, javaType);
         } catch (Exception e) {
+            log.error("str to json error. str={}", jsonData);
             e.printStackTrace();
         }
 

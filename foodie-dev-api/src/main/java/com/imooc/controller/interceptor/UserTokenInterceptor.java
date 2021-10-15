@@ -38,7 +38,7 @@ public class UserTokenInterceptor implements HandlerInterceptor {
         String userId = request.getHeader("headerUserId");
         String userToken = request.getHeader("headerUserToken");
 
-        if (StringUtils.isBlank(userToken) || StringUtils.isBlank(userToken)) {
+        if (StringUtils.isBlank(userId) || StringUtils.isBlank(userToken)) {
             return resultJson(response, "请登录...");
         }
         String uniqueToken = redisOperator.get(BaseController.REDIS_USER_TOKEN + ":" + userId);

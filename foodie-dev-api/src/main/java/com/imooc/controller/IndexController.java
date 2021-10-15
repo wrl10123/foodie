@@ -9,6 +9,7 @@ import com.imooc.service.CarouselService;
 import com.imooc.service.CategoryService;
 import com.imooc.utils.IMOOCJSONResult;
 import com.imooc.utils.JsonUtils;
+import com.imooc.utils.JsonUtils2;
 import com.imooc.utils.RedisOperator;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -103,7 +104,7 @@ public class IndexController {
             sixNewItemsLazy = categoryService.getSixNewItemsLazy(rootCatId);
             redisOperator.set(REDIS_PRE + "sixNewItems:" + rootCatId, JsonUtils.objectToJson(sixNewItemsLazy));
         } else {
-            sixNewItemsLazy = JsonUtils.jsonToList(catsCache, SimpleItemVO.class);
+            sixNewItemsLazy = JsonUtils2.stringToObj(catsCache, List.class, SimpleItemVO.class);
         }
         return IMOOCJSONResult.ok(sixNewItemsLazy);
     }
