@@ -180,11 +180,14 @@ public class SSOController {
         if (!tmpTicketValue.equals(MD5Utils.getMD5Str(tmpTicket))) {
             return IMOOCJSONResult.errorUserTicket("用户临时票据异常");
         }
-        //销毁临时票据
+        //临时票据无异常，就要立即销毁
         redisOperator.del(REDIS_TMP_TICKET + ":" + tmpTicket);
 
         //1. 验证并且获取用户的userTicket
         String userTicket = getCookie(request, COOKIE_USER_TICKET);
+        if (StringUtils.isBlank(userTicket)) {
+            return IMOOCJSONResult.errorUserTicket("用户cookie获取异常");
+        }
         String userId = redisOperator.get(REDIS_USER_TICKET + ":" + userTicket);
         if (StringUtils.isBlank(userId)) {
             return IMOOCJSONResult.errorUserTicket("用户票据异常");
