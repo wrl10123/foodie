@@ -9,8 +9,8 @@
 
 #### 安装教程
 
-1.  安装mysql，并运行foodie-shop-dev.sql文件，添加对应数据库；修改foodie-dev-api模块下配置文件的mysql密码
-2.  安装redis，并修改foodie-dev-api模块下配置文件的redis密码
+1.  安装mysql，创建数据库foodie-shop，运行项目根目录下foodie-shop-dev.sql文件。修改项目中foodie-dev-api模块下配置文件的mysql密码；
+2.  安装redis
 3.  启动前端项目，修改配置文件。
 
 持续更新中...
