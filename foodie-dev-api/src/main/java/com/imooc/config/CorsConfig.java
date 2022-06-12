@@ -26,14 +26,12 @@ public class CorsConfig {
         configuration.addAllowedOrigin("http://center.z.alone-annie.com:8080");
         configuration.addAllowedOrigin("http://shop.z.alone-annie.com");
         configuration.addAllowedOrigin("http://center.z.alone-annie.com");
-
         //设置是否发送cookie信息
         configuration.setAllowCredentials(true);
         //设置允许请求的方法：GET、POST等等
         configuration.addAllowedMethod("*");
         //设置允许的header
         configuration.addAllowedHeader("*");
-
         //2.为url添加映射路径
         UrlBasedCorsConfigurationSource corsSource = new UrlBasedCorsConfigurationSource();
         corsSource.registerCorsConfiguration("/**", configuration);
