@@ -22,6 +22,7 @@
         <module>foodie-dev-service</module>
         <module>foodie-dev-api</module>
         <module>foodie-sso</module>
+        <module>foodie-dev-es</module>
     </modules>
 
     <packaging>pom</packaging>
@@ -87,7 +88,7 @@
         <dependency>
             <groupId>mysql</groupId>
             <artifactId>mysql-connector-java</artifactId>
-            <version>5.1.48</version>
+            <version>8.0.29</version>
         </dependency>
         <!-- mybatis -->
         <dependency>
