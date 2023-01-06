@@ -14,6 +14,8 @@ profiles 多环境配置梳理：
 打包方式：
 1. jar
     服务化的概念，后续接触springCloud，所有服务打包都是以jar的形式存在
+    在pom.xml引入spring-boot-maven-plugin插件
+    打包命令：mvn clean install -Dmaven.test.skip
 2. war
     应用程序的概念，也可以向外提供服务的接口。
     打包方式：全文搜索 【<!-- 打包war】 （搜索时要包括*.xml和*.java），全文有4处，依次打开注释
