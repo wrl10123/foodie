@@ -7,7 +7,7 @@ import com.imooc.pojo.bo.center.CenterUserBO;
 import com.imooc.resource.FileUpload;
 import com.imooc.service.center.CenterUserService;
 import com.imooc.utils.CookieUtils;
-import com.imooc.utils.DateUtil;
+import com.imooc.utils.DateUtils;
 import com.imooc.utils.IMOOCJSONResult;
 import com.imooc.utils.JsonUtils;
 import io.swagger.annotations.Api;
@@ -94,7 +94,7 @@ public class CenterUserController extends BaseController {
                 + File.separator + userId
                 + File.separator + newFileName;
         //由于浏览器可能存在缓存，所以这里要添加一个时间戳
-        imageServerUrl += "?t=" + DateUtil.getCurrentDateString(DateUtil.DATE_PATTERN);
+        imageServerUrl += "?t=" + DateUtils.getCurrentDateString(DateUtils.DATE_PATTERN);
         Users users = centerUserService.updateUserFace(userId, imageServerUrl);
         //重置token
         UsersVO usersVO = setTokenUser(users);
