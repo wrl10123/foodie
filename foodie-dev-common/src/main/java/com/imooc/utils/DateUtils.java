@@ -12,7 +12,7 @@ import java.util.GregorianCalendar;
 import java.util.Random;
 import java.util.TimeZone;
 
-public class DateUtil {
+public class DateUtils {
 
     /**
      * Base ISO 8601 Date format yyyyMMdd i.e., 20021225 for the 25th day of December in the year 2002
@@ -33,37 +33,33 @@ public class DateUtil {
     /**
      * 则个
      */
-    private static boolean LENIENT_DATE = false;
-
-
-    private static Random random = new Random();
+    private static final boolean LENIENT_DATE = false;
+    private static final Random random = new Random();
     private static final int ID_BYTES = 10;
 
     public synchronized static String generateId() {
         StringBuffer result = new StringBuffer();
-        result = result.append(System.currentTimeMillis());
+        result.append(System.currentTimeMillis());
         for (int i = 0; i < ID_BYTES; i++) {
-            result = result.append(random.nextInt(10));
+            result.append(random.nextInt(10));
         }
         return result.toString();
     }
 
-    protected static final float normalizedJulian(float JD) {
-
-        float f = Math.round(JD + 0.5f) - 0.5f;
-
-        return f;
+    protected static float normalizedJulian(float JD) {
+        return Math.round(JD + 0.5f) - 0.5f;
     }
 
     /**
      * Returns the Date from a julian. The Julian date will be converted to noon GMT,
      * such that it matches the nearest half-integer (i.e., a julian date of 1.4 gets
      * changed to 1.5, and 0.9 gets changed to 0.5.)
+     * <p>
+     * JD the Julian date
      *
-     * @param JD the Julian date
      * @return the Gregorian date
      */
-    public static final Date toDate(float JD) {
+    public static Date toDate(float JD) {
 
         /* To convert a Julian Day Number to a Gregorian date, assume that it is for 0 hours, Greenwich time (so
          * that it ends in 0.5). Do the following calculations, again dropping the fractional part of all
@@ -105,12 +101,13 @@ public class DateUtil {
      * Returns the days between two dates. Positive values indicate that
      * the second date is after the first, and negative values indicate, well,
      * the opposite. Relying on specific times is problematic.
+     * <p>
+     * early the "first date"
+     * late  the "second date"
      *
-     * @param early the "first date"
-     * @param late  the "second date"
      * @return the days between the two dates
      */
-    public static final int daysBetween(Date early, Date late) {
+    public static int daysBetween(Date early, Date late) {
 
         Calendar c1 = Calendar.getInstance();
         Calendar c2 = Calendar.getInstance();
@@ -124,12 +121,13 @@ public class DateUtil {
      * Returns the days between two dates. Positive values indicate that
      * the second date is after the first, and negative values indicate, well,
      * the opposite.
+     * <p>
+     * early
+     * late
      *
-     * @param early
-     * @param late
      * @return the days between two dates.
      */
-    public static final int daysBetween(Calendar early, Calendar late) {
+    public static int daysBetween(Calendar early, Calendar late) {
 
         return (int) (toJulian(late) - toJulian(early));
     }
@@ -139,12 +137,12 @@ public class DateUtil {
      * based from calculations found at
      * <a href="http://quasar.as.utexas.edu/BillInfo/JulianDatesG.html">Julian Day Calculations
      * (Gregorian Calendar)</a>, provided by Bill Jeffrys.
+     * <p>
+     * c a calendar instance
      *
-     * @param c a calendar instance
      * @return the julian day number
      */
-    public static final float toJulian(Calendar c) {
-
+    public static float toJulian(Calendar c) {
         int Y = c.get(Calendar.YEAR);
         int M = c.get(Calendar.MONTH);
         int D = c.get(Calendar.DATE);
@@ -153,9 +151,8 @@ public class DateUtil {
         int C = 2 - A + B;
         float E = (int) (365.25f * (Y + 4716));
         float F = (int) (30.6001f * (M + 1));
-        float JD = C + D + E + F - 1524.5f;
 
-        return JD;
+        return C + D + E + F - 1524.5f;
     }
 
     /**
@@ -163,11 +160,12 @@ public class DateUtil {
      * based from calculations found at
      * <a href="http://quasar.as.utexas.edu/BillInfo/JulianDatesG.html">Julian Day Calculations
      * (Gregorian Calendar)</a>, provided by Bill Jeffrys.
+     * <p>
+     * date
      *
-     * @param date
      * @return the julian day number
      */
-    public static final float toJulian(Date date) {
+    public static float toJulian(Date date) {
 
         Calendar c = Calendar.getInstance();
         c.setTime(date);
@@ -176,15 +174,16 @@ public class DateUtil {
     }
 
     /**
-     * @param isoString
-     * @param fmt
-     * @param field     Calendar.YEAR/Calendar.MONTH/Calendar.DATE
-     * @param amount
+     * isoString
+     * fmt
+     * field     Calendar.YEAR/Calendar.MONTH/Calendar.DATE
+     * amount
+     *
      * @return
      * @throws ParseException
      */
-    public static final String dateIncrease(String isoString, String fmt,
-                                            int field, int amount) {
+    public static String dateIncrease(String isoString, String fmt,
+                                      int field, int amount) {
 
         try {
             Calendar cal = GregorianCalendar.getInstance(TimeZone.getTimeZone(
@@ -202,15 +201,16 @@ public class DateUtil {
     /**
      * Time Field Rolling function.
      * Rolls (up/down) a single unit of time on the given time field.
+     * <p>
+     * isoString
+     * field     the time field.
+     * up        Indicates if rolling up or rolling down the field value.
+     * expanded  use formating char's
      *
-     * @param isoString
-     * @param field     the time field.
-     * @param up        Indicates if rolling up or rolling down the field value.
-     * @param expanded  use formating char's
      * @throws ParseException if an unknown field value is given.
      */
-    public static final String roll(String isoString, String fmt, int field,
-                                    boolean up) throws ParseException {
+    public static String roll(String isoString, String fmt, int field,
+                              boolean up) throws ParseException {
 
         Calendar cal = GregorianCalendar.getInstance(TimeZone.getTimeZone(
                 "GMT"));
@@ -223,13 +223,14 @@ public class DateUtil {
     /**
      * Time Field Rolling function.
      * Rolls (up/down) a single unit of time on the given time field.
+     * <p>
+     * isoString
+     * field     the time field.
+     * up        Indicates if rolling up or rolling down the field value.
      *
-     * @param isoString
-     * @param field     the time field.
-     * @param up        Indicates if rolling up or rolling down the field value.
      * @throws ParseException if an unknown field value is given.
      */
-    public static final String roll(String isoString, int field, boolean up) throws
+    public static String roll(String isoString, int field, boolean up) throws
             ParseException {
 
         return roll(isoString, DATETIME_PATTERN, field, up);
@@ -237,10 +238,11 @@ public class DateUtil {
 
     /**
      * java.util.Date
+     * <p>
+     * dateText
+     * format
+     * lenient
      *
-     * @param dateText
-     * @param format
-     * @param lenient
      * @return
      */
     public static Date stringToDate(String dateText, String format,
@@ -281,9 +283,10 @@ public class DateUtil {
 
     /**
      * java.util.Date
+     * <p>
+     * dateString
+     * format
      *
-     * @param dateString
-     * @param format
      * @return
      */
     public static Date stringToDate(String dateString, String format) {
@@ -293,16 +296,17 @@ public class DateUtil {
 
     /**
      * java.util.Date
-     *
-     * @param dateString
+     * <p>
+     * dateString
      */
     public static Date stringToDate(String dateString) {
         return stringToDate(dateString, ISO_EXPANDED_DATE_FORMAT, LENIENT_DATE);
     }
 
     /**
-     * @param pattern
-     * @param date
+     * pattern
+     * date
+     *
      * @return
      */
     public static String dateToString(Date date, String pattern) {
@@ -326,8 +330,9 @@ public class DateUtil {
 
     /**
      * yyyy-MM-dd
+     * <p>
+     * date
      *
-     * @param date
      * @return
      */
     public static String dateToString(Date date) {
@@ -345,7 +350,8 @@ public class DateUtil {
     }
 
     /**
-     * @param pattern
+     * pattern
+     *
      * @return
      */
     public static String getCurrentDateString(String pattern) {
@@ -375,8 +381,9 @@ public class DateUtil {
 
     /**
      * yyyy-MM-dd hh:mm:ss
+     * <p>
+     * date
      *
-     * @param date
      * @return
      */
     public static String dateToStringWithTime(Date date) {
@@ -385,8 +392,9 @@ public class DateUtil {
     }
 
     /**
-     * @param date
-     * @param days
+     * date
+     * days
+     *
      * @return java.util.Date
      */
     public static Date dateIncreaseByDay(Date date, int days) {
@@ -400,8 +408,9 @@ public class DateUtil {
     }
 
     /**
-     * @param date
-     * @param mnt
+     * date
+     * mnt
+     *
      * @return java.util.Date
      */
     public static Date dateIncreaseByMonth(Date date, int mnt) {
@@ -415,8 +424,9 @@ public class DateUtil {
     }
 
     /**
-     * @param date
-     * @param mnt
+     * date
+     * mnt
+     *
      * @return java.util.Date
      */
     public static Date dateIncreaseByYear(Date date, int mnt) {
@@ -430,8 +440,9 @@ public class DateUtil {
     }
 
     /**
-     * @param date yyyy-MM-dd
-     * @param days
+     * date yyyy-MM-dd
+     * days
+     *
      * @return yyyy-MM-dd
      */
     public static String dateIncreaseByDay(String date, int days) {
@@ -439,9 +450,10 @@ public class DateUtil {
     }
 
     /**
-     * @param date
-     * @param fmt
-     * @param days
+     * date
+     * fmt
+     * days
+     *
      * @return
      */
     public static String dateIncreaseByDay(String date, String fmt, int days) {
@@ -449,9 +461,10 @@ public class DateUtil {
     }
 
     /**
-     * @param src
-     * @param srcfmt
-     * @param desfmt
+     * src
+     * srcfmt
+     * desfmt
+     *
      * @return
      */
     public static String stringToString(String src, String srcfmt,
@@ -460,7 +473,8 @@ public class DateUtil {
     }
 
     /**
-     * @param date
+     * date
+     *
      * @return string
      */
     public static String getYear(Date date) {
@@ -471,7 +485,8 @@ public class DateUtil {
     }
 
     /**
-     * @param date
+     * date
+     *
      * @return string
      */
     public static String getMonth(Date date) {
@@ -482,7 +497,8 @@ public class DateUtil {
     }
 
     /**
-     * @param date
+     * date
+     *
      * @return string
      */
     public static String getDay(Date date) {
@@ -500,7 +516,8 @@ public class DateUtil {
     }
 
     /**
-     * @param date
+     * date
+     *
      * @return string
      */
     public static String getHour(Date date) {
@@ -521,9 +538,10 @@ public class DateUtil {
     /**
      * Function to convert String to Date Object. If invalid input then current or next day date
      * is returned (Added by Ali Naqvi on 2006-5-16).
+     * <p>
+     * str      String input in YYYY-MM-DD HH:MM[:SS] format.
+     * isExpiry boolean if set and input string is invalid then next day date is returned
      *
-     * @param str      String input in YYYY-MM-DD HH:MM[:SS] format.
-     * @param isExpiry boolean if set and input string is invalid then next day date is returned
      * @return Date
      */
     public static Date convertToDate(String str, boolean isExpiry) {
@@ -645,13 +663,6 @@ public class DateUtil {
             e.printStackTrace();
             return false;
         }
-    }
-
-    public static void main(String[] args) {
-//    	String timeDir=DateUtil.dateToString(new Date(),DateUtil.ISO_EXPANDED_DATE_FORMAT);
-//		System.out.println(timeDir);
-        boolean flag = DateUtil.isValidDate("1990-10-32", DateUtil.ISO_EXPANDED_DATE_FORMAT);
-        System.out.println(flag);
     }
 
 }

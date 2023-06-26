@@ -13,7 +13,8 @@ import com.imooc.pojo.vo.OrderVO;
 import com.imooc.service.AddressService;
 import com.imooc.service.ItemService;
 import com.imooc.service.OrderService;
-import com.imooc.utils.DateUtil;
+import com.imooc.utils.DateUtils;
+import lombok.AllArgsConstructor;
 import org.n3r.idworker.Sid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,14 +27,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@AllArgsConstructor
 public class OrderServiceImpl implements OrderService {
 
-    @Autowired
-    private OrdersMapper ordersMapper;
-    @Autowired
-    private OrderItemsMapper orderItemsMapper;
-    @Autowired
-    private OrderStatusMapper orderStatusMapper;
+    private final OrdersMapper ordersMapper;
+    private final OrderItemsMapper orderItemsMapper;
+    private final OrderStatusMapper orderStatusMapper;
     @Autowired
     private Sid sid;
     @Autowired
@@ -159,7 +158,7 @@ public class OrderServiceImpl implements OrderService {
         List<OrderStatus> orderStatusList = orderStatusMapper.select(queryOrder);
         for (OrderStatus orderStatus : orderStatusList) {
             Date createdTime = orderStatus.getCreatedTime();
-            int days = DateUtil.daysBetween(createdTime, new Date());
+            int days = DateUtils.daysBetween(createdTime, new Date());
             if (days >= 1) {
                 closeOrderInfo(orderStatus.getOrderId());
             }
