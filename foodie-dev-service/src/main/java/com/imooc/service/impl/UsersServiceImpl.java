@@ -7,6 +7,7 @@ import com.imooc.pojo.Users;
 import com.imooc.service.UsersService;
 import com.imooc.utils.DateUtils;
 import com.imooc.utils.MD5Utils;
+import lombok.AllArgsConstructor;
 import org.n3r.idworker.Sid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,13 +18,11 @@ import tk.mybatis.mapper.entity.Example;
 import java.util.Date;
 
 @Service
+@AllArgsConstructor
 public class UsersServiceImpl implements UsersService {
 
-    @Autowired
-    private UsersMapper usersMapper;
-
-    @Autowired
-    private Sid sid;
+    private final UsersMapper usersMapper;
+    private final Sid sid;
 
     private static final String USER_FACE = "";
 
