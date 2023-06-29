@@ -65,6 +65,7 @@ public class OrdersController extends BaseController {
         OrderVO order = orderService.createOrder(submitOrderBO, shopcartList);
         String orderId = order.getOrderId();
 
+        log.info("【创建订单】");
         //2. 移除购物车中已结算的商品
         shopcartList.removeAll(order.getToBeRemoveShopcartList());
         redisOperator.set(FOODIE_SHOPCART + ":" + userId, JsonUtils.objectToJson(shopcartList));

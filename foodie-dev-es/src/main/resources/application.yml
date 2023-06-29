@@ -1,3 +1,6 @@
+server:
+  port: 8200
+
 spring:
   datasource: # 数据源的相关配置
     type: com.zaxxer.hikari.HikariDataSource          # 数据源类型：HikariCP
@@ -10,4 +13,3 @@ spring:
       cluster-name: my-application
 #      cluster-nodes: 127.0.0.1:9300
       cluster-nodes: 139.159.181.137:9300
-        

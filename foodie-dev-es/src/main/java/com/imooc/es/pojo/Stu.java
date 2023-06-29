@@ -1,4 +1,4 @@
-package com.imooc.entity;
+package com.imooc.es.pojo;
 
 import lombok.Data;
 import lombok.ToString;
