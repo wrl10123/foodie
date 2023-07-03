@@ -48,7 +48,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         //需要拦截的api列表
         List<String> pathList = Stream.of(
-                "/index/carousel",
+//                "/index/carousel",
                 "/shopcart/add",
                 "/shopcart/del",
                 "/address/list",
