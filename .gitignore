@@ -9,6 +9,7 @@
 
 #maven file。忽略target文件夹下的所有文件
 target/
+logs/
 
 #eclipse file
 .settings/

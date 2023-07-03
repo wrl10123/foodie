@@ -23,6 +23,8 @@ public class CorsConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.addAllowedOrigin("http://localhost:8080");
         configuration.addAllowedOrigin("http://www.ateddy.cn:8080");
+        configuration.addAllowedOrigin("http://www.ateddy.cn");
+        configuration.addAllowedOrigin("*");
         //设置是否发送cookie信息
         configuration.setAllowCredentials(true);
         //设置允许请求的方法：GET、POST等等
