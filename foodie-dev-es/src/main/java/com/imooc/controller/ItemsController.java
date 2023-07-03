@@ -28,7 +28,7 @@ public class ItemsController {
             Integer page,
             Integer pageSize) {
         if (StringUtils.isBlank(keywords)) {
-            return IMOOCJSONResult.errorMsg("");
+            return IMOOCJSONResult.errorMsg("搜索关键词不能为空");
         }
         if (page == null) {
             page = 1;
