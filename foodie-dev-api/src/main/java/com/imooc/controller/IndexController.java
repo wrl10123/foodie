@@ -4,6 +4,7 @@ import com.imooc.enums.StatusEnum;
 import com.imooc.pojo.Carousel;
 import com.imooc.pojo.Category;
 import com.imooc.pojo.vo.CategoryVO;
+import com.imooc.pojo.vo.NewItemsVO;
 import com.imooc.pojo.vo.SimpleItemVO;
 import com.imooc.service.CarouselService;
 import com.imooc.service.CategoryService;
@@ -104,7 +105,7 @@ public class IndexController {
             sixNewItemsLazy = categoryService.getSixNewItemsLazy(rootCatId);
             redisOperator.set(REDIS_PRE + "sixNewItems:" + rootCatId, JsonUtils.objectToJson(sixNewItemsLazy));
         } else {
-            sixNewItemsLazy = JsonUtils2.stringToObj(catsCache, List.class, SimpleItemVO.class);
+            sixNewItemsLazy = JsonUtils2.stringToObj(catsCache, List.class, NewItemsVO.class);
         }
         return IMOOCJSONResult.ok(sixNewItemsLazy);
     }

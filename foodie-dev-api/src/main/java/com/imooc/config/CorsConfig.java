@@ -22,11 +22,13 @@ public class CorsConfig {
         //1. 添加cors配置信息
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.addAllowedOrigin("http://localhost:8080");
+        configuration.addAllowedOrigin("http://127.0.0.1:8080");
+        configuration.addAllowedOrigin("http://39.108.154.18:8080");
         configuration.addAllowedOrigin("http://www.ateddy.cn:8080");
-        configuration.addAllowedOrigin("http://shop.z.alone-annie.com:8080");
-        configuration.addAllowedOrigin("http://center.z.alone-annie.com:8080");
-        configuration.addAllowedOrigin("http://shop.z.alone-annie.com");
-        configuration.addAllowedOrigin("http://center.z.alone-annie.com");
+        configuration.addAllowedOrigin("http://shop.ateddy.cn:8080");
+        configuration.addAllowedOrigin("http://center.ateddy.cn:8080");
+        configuration.addAllowedOrigin("http://shop.ateddy.cn");
+        configuration.addAllowedOrigin("http://center.ateddy.cn");
         //设置是否发送cookie信息
         configuration.setAllowCredentials(true);
         //设置允许请求的方法：GET、POST等等

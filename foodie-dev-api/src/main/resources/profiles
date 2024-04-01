@@ -9,7 +9,7 @@ profiles 多环境配置梳理：
 3. 图片保存目录 和 图片服务请求路径配置
 
 4.从支付中心回调天天吃货后端服务地址
-    http://api.z.alone-annie.com:8088/foodie-dev-api
+    http://api.ateddy.cn:8088/foodie-dev-api
 
 打包方式：
 1. jar

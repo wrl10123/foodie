@@ -13,7 +13,7 @@ public class CorsConfig {
     }
 
     /**
-     * 解决跨越问题
+     * 解决问题
      *
      * @return
      */
@@ -22,10 +22,10 @@ public class CorsConfig {
         //1. 添加cors配置信息
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.addAllowedOrigin("http://localhost:8080");
-        configuration.addAllowedOrigin("http://shop.z.alone-annie.com:8080");
-        configuration.addAllowedOrigin("http://center.z.alone-annie.com:8080");
-        configuration.addAllowedOrigin("http://shop.z.alone-annie.com");
-        configuration.addAllowedOrigin("http://center.z.alone-annie.com");
+        configuration.addAllowedOrigin("http://shop.ateddy.cn:8080");
+        configuration.addAllowedOrigin("http://center.ateddy.cn:8080");
+        configuration.addAllowedOrigin("http://shop.ateddy.cn");
+        configuration.addAllowedOrigin("http://center.ateddy.cn");
         configuration.addAllowedOrigin("http://www.music.com");
         configuration.addAllowedOrigin("http://www.music.com:8080");
         configuration.addAllowedOrigin("http://www.mtv.com");
