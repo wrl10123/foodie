@@ -1,7 +1,8 @@
 #! /bin/bash
 
-path=/usr/ateddy
-project_path=${path}/foodie
+main_path=/usr/ateddy/foodie
+project_path=${main_path}/foodie
+jar_name=foodie-dev-api.jar
 
 # 1. 拉取最新代码
 echo "-------------start git pull"
@@ -11,16 +12,19 @@ git pull
 mvn clean install -Dmaven.test.skip
 echo "-------------end maven install"
 
+cd ${main_path} && mv ${jar_name} ${main_path}/backup/
+cd ${project_path}/target && mv ${jar_name} ${main_path}
+echo "-------------end backup"
+
+
 # 2. 重启后端项目
-jar_name=foodie-dev-api.jar
-log_file_name=temp_project.log
-cd ${path}
 ps -ef | grep ${jar_name} | grep -v grep | grep -v '.sh' | awk '{print $2}' | xargs kill -9
-nohup java -jar -Dfile.encoding="UTF-8" -Duser.timezone=GMT+08 ${jar_name}  >> ./${log_file_name} 2>&1 &
+nohup java -jar -Dfile.encoding="UTF-8" -Duser.timezone=GMT+08 ${main_path}/${jar_name}  >> ./temp_project.log 2>&1 &
 echo "-------------end restart backend project"
 
+
 # 3. 覆盖前端项目
-tomcat_path=${path}/tomcat/webapp
+tomcat_path=${main_path}/tomcat/webapps
 front_project=${project_path}/source
 
 cd ${tomcat_path}
