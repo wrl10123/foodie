@@ -1,8 +1,10 @@
 package com.imooc.pojo.bo;
 
 import lombok.Data;
+import lombok.ToString;
 
 @Data
+@ToString
 public class SubmitOrderBO {
 
     private String userId;
@@ -10,5 +12,7 @@ public class SubmitOrderBO {
     private String addressId;
     private Integer payMethod;
     private String leftMsg;
+
+    private String token;
 
 }
