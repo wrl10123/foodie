@@ -130,6 +130,7 @@ public class OrderServiceImpl implements OrderService {
         OrderVO orderVO = new OrderVO();
         orderVO.setOrderId(orderId);
         orderVO.setMerchantOrderVO(merchantOrderVO);
+        orderVO.setToBeRemoveShopcartList(toBeRemoveShopcartList);
         return orderVO;
     }
 
