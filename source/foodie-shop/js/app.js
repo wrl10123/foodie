@@ -30,7 +30,7 @@ window.app = {
     },
 
     goErrorPage() {
-        window.location.href = "http://www.imooc.com/error/noexists";
+        window.location.href = "http://www.study.com/error/noexists";
     },
 
     setCookie: function(name, value) {
