@@ -1,6 +1,7 @@
 #! /bin/bash
 
-main_path=/usr/ateddy/foodie
+user_path=/usr/ateddy
+main_path=${user_path}/foodie
 project_path=${main_path}/foodie
 jar_name=foodie-dev-api.jar
 
@@ -24,7 +25,7 @@ echo "-------------end restart backend project"
 
 
 # 3. 覆盖前端项目
-tomcat_path=${main_path}/tomcat/webapps
+tomcat_path=${user_path}/tomcat/webapps
 front_project=${project_path}/source
 
 cd ${tomcat_path}
