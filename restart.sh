@@ -25,7 +25,7 @@ echo "-------------end jar"
 
 # 2. 重启后端项目
 ps -ef | grep ${jar_name} | grep -v grep | grep -v '.sh' | awk '{print $2}' | xargs kill -9
-nohup java -jar -Dfile.encoding="UTF-8" -Duser.timezone=GMT+08 ${main_path}/${jar_name}  >> ./temp_project.log 2>&1 &
+nohup java -jar -Dfile.encoding="UTF-8" -Duser.timezone=GMT+08 ${main_path}/${jar_name}  >> ${user_path}/temp_project.log 2>&1 &
 echo "-------------end restart backend project"
 
 
