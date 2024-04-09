@@ -5,6 +5,7 @@ main_path=${user_path}/foodie
 project_path=${main_path}/foodie
 jar_name=foodie-dev-api.jar
 
+
 # 1. 拉取最新代码
 echo "-------------start git pull"
 cd ${project_path}
@@ -14,7 +15,7 @@ mvn clean install -Dmaven.test.skip
 echo "-------------end maven install"
 
 cd ${main_path} && mv ${jar_name} ${main_path}/backup/
-cd ${project_path}/target && mv ${jar_name} ${main_path}
+cd ${project_path}/foodie-dev-api/target && mv ${jar_name} ${main_path}
 echo "-------------end backup"
 
 
