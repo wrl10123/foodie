@@ -39,4 +39,7 @@ rm -rf foodie-shop
 
 cp -r ${front_project}/foodie-center ${tomcat_path}
 cp -r ${front_project}/foodie-shop ${tomcat_path}
+
+sed -i 's/localhost/39.108.154.18/g' ${tomcat_path}/foodie-center/js/app.js
+sed -i 's/localhost/39.108.154.18/g' ${tomcat_path}/foodie-shop/js/app.js
 echo "-------------end restart front project"
