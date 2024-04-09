@@ -2,7 +2,7 @@
 spring:
   datasource:
     url: jdbc:mysql://localhost:3306/foodie-shop?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true
-    password: WRLwrl123
+    password: WRLwrl123.
   redis:
     password: 123456
     host: 127.0.0.1
