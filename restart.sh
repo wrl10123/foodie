@@ -14,9 +14,13 @@ git pull
 mvn clean install -Dmaven.test.skip
 echo "-------------end maven install"
 
-cd ${main_path} && mv ${jar_name} ${main_path}/backup/
-cd ${project_path}/foodie-dev-api/target && mv ${jar_name} ${main_path}
+cd ${main_path}
+mv ${jar_name} ${main_path}/backup/
 echo "-------------end backup"
+
+cd ${project_path}/foodie-dev-api/target
+mv ${jar_name} ${main_path}
+echo "-------------end jar"
 
 
 # 2. 重启后端项目
