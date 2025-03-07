@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.imooc.repo.mapper.CustomItemsMapper">
+
+    <select id="queryItemComments" parameterType="map" resultType="com.imooc.repo.pojo.vo.ItemCommentVO">
+        SELECT
+            ic.comment_level as commentLevel,
+            ic.content,
+            ic.sepc_name as specName,
+            ic.created_time as createdTime,
+            u.face as userFace,
+            u.nickname
+        FROM
+            items_comments ic
+        left join users u on ic.user_id = u.id
+        where ic.item_id = #{paramMap.itemId}
+        <if test="paramMap.level != null and paramMap.level != ''">
+            and ic.comment_level = #{paramMap.level}
+        </if>
+    </select>
+
+    <select id="searchItems" parameterType="map" resultType="com.imooc.repo.pojo.vo.SearchItemsVO">
+        SELECT
+            i.id as itemId,
+            i.item_name as itemName,
+            i.sell_counts as sellCounts,
+            ii.url as imgUrl,
+            tempSpec.price_discount as price
+        FROM
+            items i
+        left join items_img ii on i.id = ii.item_id
+        left join (
+            select item_id, min(price_discount) as price_discount
+            from items_spec
+            GROUP BY item_id
+        ) as tempSpec on i.id = tempSpec.item_id
+        where ii.is_main = 1
+        <if test="paramMap.keywords != null and paramMap.keywords != ''">
+            and i.item_name like '%${paramMap.keywords}%'
+        </if>
+        order by
+        <choose>
+            <when test="paramMap.sort == &quot;c&quot;">
+                i.sell_counts desc
+            </when>
+            <when test="paramMap.sort == &quot;p&quot;">
+                tempSpec.price_discount asc
+            </when>
+            <otherwise>
+                i.item_name asc
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="searchItemsByCat" parameterType="map" resultType="com.imooc.repo.pojo.vo.SearchItemsVO">
+        SELECT
+            i.id as itemId,
+            i.item_name as itemName,
+            i.sell_counts as sellCounts,
+            ii.url as imgUrl,
+            tempSpec.price_discount as price
+        FROM
+            items i
+        left join items_img ii on i.id = ii.item_id
+        left join (
+            select item_id, min(price_discount) as price_discount
+            from items_spec
+            GROUP BY item_id
+        ) as tempSpec on i.id = tempSpec.item_id
+        where ii.is_main = 1
+        and i.cat_id = #{paramMap.catId}
+        order by
+        <choose>
+            <when test="paramMap.sort == &quot;c&quot;">
+                i.sell_counts desc
+            </when>
+            <when test="paramMap.sort == &quot;p&quot;">
+                tempSpec.price_discount asc
+            </when>
+            <otherwise>
+                i.item_name asc
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="queryItemsBySpecIds" parameterType="list" resultType="com.imooc.repo.pojo.vo.ShopcartVO">
+        SELECT
+            i.id as itemId,
+            i.item_name as itemName,
+            img.url as itemImgUrl,
+            spec.id as specId,
+            spec.name as specName,
+            spec.price_discount as priceDiscount,
+            spec.price_normal as priceNormal
+        FROM
+         items_spec spec
+        LEFT JOIN items i ON spec.item_id = i.id
+        LEFT JOIN items_img img ON spec.item_id = img.item_id
+        where img.is_main = 1
+        and spec.id in
+        <foreach collection="list" index="index" item="specId" open="(" close=")" separator=",">
+            #{specId}
+        </foreach>
+    </select>
+
+    <update id="decreaseItemSpecStock">
+        update items_spec
+        set stock = stock - #{pendingCounts}
+        where id = #{specId}
+        and stock >= #{pendingCounts}
+    </update>
+</mapper>
