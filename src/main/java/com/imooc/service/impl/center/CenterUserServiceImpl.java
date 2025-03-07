@@ -1,10 +1,12 @@
 package com.imooc.service.impl.center;
 
+import com.imooc.repo.UsersRepository;
 import com.imooc.repo.mapper.UsersMapper;
 import com.imooc.repo.pojo.Users;
 import com.imooc.repo.pojo.bo.center.CenterUserBO;
 import com.imooc.service.center.CenterUserService;
 import com.imooc.utils.MD5Utils;
+import lombok.AllArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,15 +16,15 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
 
 @Service
+@AllArgsConstructor
 public class CenterUserServiceImpl implements CenterUserService {
 
-    @Autowired
-    private UsersMapper usersMapper;
+    private final UsersRepository usersRepository;
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public Users queryUserInfo(String userId) {
-        Users user = usersMapper.selectByPrimaryKey(userId);
+        Users user = usersRepository.getById(userId);
         user.setPassword("");
         return user;
     }
