@@ -7,10 +7,7 @@ import com.imooc.repo.pojo.Orders;
 import com.imooc.repo.pojo.bo.center.OrderItemsCommentsBO;
 import com.imooc.service.center.MyCommentsService;
 import com.imooc.utils.IMOOCJSONResult;
-import com.imooc.utils.PagedGridResult;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import com.imooc.utils.PageDto;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @Slf4j
-@Api(value = "用户中心评价", tags = {"用户评价相关的api"})
 @RestController
 @RequestMapping("mycomments")
 public class MyCommentsController extends BaseController {
@@ -33,13 +29,15 @@ public class MyCommentsController extends BaseController {
     @Autowired
     private MyCommentsService myCommentsService;
 
-    @ApiOperation(value = "查询订单列表", httpMethod = "POST")
+    /**
+     * 查询订单列表
+     *
+     * @param userId  用户id
+     * @param orderId 订单id
+     */
     @PostMapping("pending")
-    public IMOOCJSONResult pending(
-            @ApiParam(name = "userId", value = "用户id", required = true)
-            @RequestParam String userId,
-            @ApiParam(name = "orderId", value = "订单id", required = true)
-            @RequestParam String orderId) {
+    public IMOOCJSONResult pending(@RequestParam String userId,
+                                   @RequestParam String orderId) {
         //判断用户和订单是否关联
         IMOOCJSONResult checkOrder = checkUserOrder(userId, orderId);
         if (checkOrder.getStatus() != HttpStatus.OK.value()) {
@@ -54,14 +52,17 @@ public class MyCommentsController extends BaseController {
         return IMOOCJSONResult.ok(orderItems);
     }
 
-    @ApiOperation(value = "保存评论列表", httpMethod = "POST")
+    /**
+     * 保存评论列表
+     *
+     * @param userId      用户id
+     * @param orderId     订单id
+     * @param commentList
+     */
     @PostMapping("saveList")
-    public IMOOCJSONResult saveList(
-            @ApiParam(name = "userId", value = "用户id", required = true)
-            @RequestParam String userId,
-            @ApiParam(name = "orderId", value = "订单id", required = true)
-            @RequestParam String orderId,
-            @RequestBody List<OrderItemsCommentsBO> commentList) {
+    public IMOOCJSONResult saveList(@RequestParam String userId,
+                                    @RequestParam String orderId,
+                                    @RequestBody List<OrderItemsCommentsBO> commentList) {
         //判断用户和订单是否关联
         IMOOCJSONResult checkOrder = checkUserOrder(userId, orderId);
         if (checkOrder.getStatus() != HttpStatus.OK.value()) {
@@ -74,27 +75,23 @@ public class MyCommentsController extends BaseController {
         return checkOrder;
     }
 
-
-    @ApiOperation(value = "查询订单列表", httpMethod = "POST")
+    /**
+     * 查询订单列表
+     *
+     * @param userId   用户id
+     * @param page     当前页数
+     * @param pageSize 每页条数
+     * @return
+     */
     @PostMapping("query")
     public IMOOCJSONResult query(
-            @ApiParam(name = "userId", value = "用户id", required = true)
             @RequestParam String userId,
-            @ApiParam(name = "page", value = "当前页数", required = false)
             @RequestParam Integer page,
-            @ApiParam(name = "pageSize", value = "每页条数", required = false)
             @RequestParam Integer pageSize) {
         if (StringUtils.isBlank(userId)) {
             return IMOOCJSONResult.errorMsg(null);
         }
-        if (page == null) {
-            page = 1;
-        }
-        if (pageSize == null) {
-            pageSize = COMMENT_PAGE_SIZE;
-        }
-        PagedGridResult result =
-                myCommentsService.queryMyComments(userId, page, pageSize);
+        PageDto result = myCommentsService.queryMyComments(userId, page, pageSize);
         return IMOOCJSONResult.ok(result);
     }
 }

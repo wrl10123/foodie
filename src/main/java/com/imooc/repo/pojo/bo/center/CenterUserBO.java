@@ -1,6 +1,5 @@
 package com.imooc.repo.pojo.bo.center;
 
-import io.swagger.annotations.ApiModel;
 import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 
@@ -10,7 +9,6 @@ import javax.validation.constraints.Min;
 import java.util.Date;
 
 @Data
-@ApiModel(value = "用户对象")
 public class CenterUserBO {
 
     private String password;

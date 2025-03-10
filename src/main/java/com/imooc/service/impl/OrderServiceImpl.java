@@ -1,11 +1,12 @@
 package com.imooc.service.impl;
 
+import cn.hutool.core.util.IdUtil;
 import com.imooc.enums.OrderStatusEnum;
 import com.imooc.enums.StatusEnum;
-import com.imooc.repo.mapper.OrderItemsMapper;
-import com.imooc.repo.mapper.OrderStatusMapper;
-import com.imooc.repo.mapper.OrdersMapper;
-import com.imooc.repo.pojo.es.Items;
+import com.imooc.repo.OrderItemsRepository;
+import com.imooc.repo.OrderStatusRepository;
+import com.imooc.repo.OrdersRepository;
+import com.imooc.repo.pojo.Items;
 import com.imooc.repo.pojo.ItemsSpec;
 import com.imooc.repo.pojo.OrderItems;
 import com.imooc.repo.pojo.OrderStatus;
@@ -20,8 +21,6 @@ import com.imooc.service.ItemService;
 import com.imooc.service.OrderService;
 import com.imooc.utils.DateUtils;
 import lombok.AllArgsConstructor;
-import org.n3r.idworker.Sid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,15 +34,12 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class OrderServiceImpl implements OrderService {
 
-    private final OrdersMapper ordersMapper;
-    private final OrderItemsMapper orderItemsMapper;
-    private final OrderStatusMapper orderStatusMapper;
-    @Autowired
-    private Sid sid;
-    @Autowired
-    private AddressService addressService;
-    @Autowired
-    private ItemService itemService;
+    private final OrdersRepository ordersRepository;
+    private final OrderItemsRepository orderItemsRepository;
+    private final OrderStatusRepository orderStatusRepository;
+
+    private final AddressService addressService;
+    private final ItemService itemService;
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
@@ -53,7 +49,7 @@ public class OrderServiceImpl implements OrderService {
         UserAddress address = addressService.queryUserAddress(
                 userId, submitOrderBO.getAddressId());
         //创建一个订单id
-        String orderId = sid.nextShort();
+        String orderId = IdUtil.getSnowflakeNextIdStr();
 
         //1.循环根据itemSpecIds保存订单中的商品信息
         String[] itemSplitIdArr = submitOrderBO.getItemSpecIds().split(",");
@@ -83,16 +79,16 @@ public class OrderServiceImpl implements OrderService {
 
             //1.3 保存子订单数据到数据库
             OrderItems orderItem = new OrderItems();
-            orderItem.setId(sid.nextShort());
+            orderItem.setId(IdUtil.getSnowflakeNextIdStr());
             orderItem.setOrderId(orderId);
             orderItem.setItemId(itemId);
             orderItem.setItemName(item.getItemName());
             orderItem.setItemImg(imgUrl);
-            orderItem.setBuyCounts(buyCounts);
+            orderItem.setBuyCounts(Integer.valueOf(buyCounts));
             orderItem.setItemSpecId(itemSplitId);
             orderItem.setItemSpecName(itemsSpec.getName());
             orderItem.setPrice(itemsSpec.getPriceDiscount());
-            orderItemsMapper.insert(orderItem);
+            orderItemsRepository.save(orderItem);
 
             //1.4 在用户提交订单以后，要扣除相应库存
             itemService.decreaseItemSpecStock(itemSplitId, buyCounts);
@@ -115,14 +111,14 @@ public class OrderServiceImpl implements OrderService {
         newOrder.setIsDelete(StatusEnum.NO.type);
         newOrder.setCreatedTime(new Date());
         newOrder.setUpdatedTime(new Date());
-        ordersMapper.insert(newOrder);
+        ordersRepository.save(newOrder);
 
         //3.保存订单状态
         OrderStatus orderStatus = new OrderStatus();
         orderStatus.setOrderId(orderId);
         orderStatus.setOrderStatus(OrderStatusEnum.WAIT_PAY.type);
         orderStatus.setCreatedTime(new Date());
-        orderStatusMapper.insert(orderStatus);
+        orderStatusRepository.save(orderStatus);
 
         //4.构建商户订单，用于传给支付中心
         MerchantOrderVO merchantOrderVO = new MerchantOrderVO();
@@ -142,26 +138,27 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
     public void updateOrderStatus(String orderId, Integer orderStatus) {
-        OrderStatus paidStatus = new OrderStatus();
-        paidStatus.setOrderId(orderId);
-        paidStatus.setOrderStatus(orderStatus);
-        paidStatus.setPayTime(new Date());
-        orderStatusMapper.updateByPrimaryKeySelective(paidStatus);
+        orderStatusRepository.lambdaUpdate()
+                .eq(OrderStatus::getOrderId, orderId)
+                .set(OrderStatus::getOrderStatus, orderStatus)
+                .set(OrderStatus::getPayTime, new Date())
+                .update();
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public OrderStatus queryOrderStatusInfo(String orderId) {
-        return orderStatusMapper.selectByPrimaryKey(orderId);
+        return orderStatusRepository.getById(orderId);
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
     public void closeOrder() {
         //查询所有未付款订单，判断超时（1天）
-        OrderStatus queryOrder = new OrderStatus();
-        queryOrder.setOrderStatus(OrderStatusEnum.WAIT_PAY.type);
-        List<OrderStatus> orderStatusList = orderStatusMapper.select(queryOrder);
+        List<OrderStatus> orderStatusList = orderStatusRepository.lambdaQuery()
+                .eq(OrderStatus::getOrderStatus, OrderStatusEnum.WAIT_PAY.type)
+                .list();
+
         for (OrderStatus orderStatus : orderStatusList) {
             Date createdTime = orderStatus.getCreatedTime();
             int days = DateUtils.daysBetween(createdTime, new Date());
@@ -172,11 +169,11 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private void closeOrderInfo(String orderId) {
-        OrderStatus close = new OrderStatus();
-        close.setOrderId(orderId);
-        close.setOrderStatus(OrderStatusEnum.CLOSE.type);
-        close.setCloseTime(new Date());
-        orderStatusMapper.updateByPrimaryKeySelective(close);
+        orderStatusRepository.lambdaUpdate()
+                .eq(OrderStatus::getOrderId, orderId)
+                .set(OrderStatus::getOrderStatus, OrderStatusEnum.CLOSE.type)
+                .set(OrderStatus::getCloseTime, new Date())
+                .update();
     }
 
 

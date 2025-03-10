@@ -13,6 +13,8 @@ public class OrderStatus {
      */
     private String orderId;
 
+    private String userId;
+
     /**
      * 订单状态
      */

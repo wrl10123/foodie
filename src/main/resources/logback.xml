@@ -1,25 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
+    <!-- 1. 配置拦截规则 -->
     <appender name="file" class="ch.qos.logback.core.rolling.RollingFileAppender">　
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <fileNamePattern>logs/root.log.%d{yyyy-MM-dd}</fileNamePattern>
-            <maxHistory>7</maxHistory>　　　　　　　　　　　　
+            <fileNamePattern>logs/service.log.%d{yyyy-MM-dd}</fileNamePattern>
+            <maxHistory>30</maxHistory>　　　　　　　　　　　　
         </rollingPolicy>
         <encoder>　　　　　　　　　　　　　　
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%-5p|%t|%X{UUID}|%file:%line|%msg%n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36}:%-4line : %msg%n</pattern>
         </encoder>
     </appender>
 
     <appender name="stdout" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <Pattern>%d{yyyy-MM-dd HH:mm:ss.SSS}|%-5p|%t|%X{UUID}|%logger:%line|%msg%n</Pattern>
+            <!--            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%-10thread] %logger{36}:%-4line : %msg%n</pattern>-->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) [%-10thread] %logger{36}:%-4line : %msg%n</pattern>
         </encoder>
     </appender>
 
+    <!-- 2. 启用拦截规则 -->
     <logger name="com.imooc" level="INFO" additivity="true">
         <appender-ref ref="file"/>
     </logger>
+
+    <logger name="org.springframework.web.servlet.mvc" level="DEBUG"/>
+    <logger name="com.imooc.repo.mapper" level="DEBUG"/>
 
     <root level="info">
         <appender-ref ref="stdout"/>

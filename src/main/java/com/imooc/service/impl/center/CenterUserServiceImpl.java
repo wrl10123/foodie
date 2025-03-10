@@ -1,14 +1,12 @@
 package com.imooc.service.impl.center;
 
 import com.imooc.repo.UsersRepository;
-import com.imooc.repo.mapper.UsersMapper;
 import com.imooc.repo.pojo.Users;
 import com.imooc.repo.pojo.bo.center.CenterUserBO;
 import com.imooc.service.center.CenterUserService;
 import com.imooc.utils.MD5Utils;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,7 +35,7 @@ public class CenterUserServiceImpl implements CenterUserService {
         updateUser.setId(userId);
         updateUser.setUpdatedTime(new Date());
         updateUser.setPassword(null);
-        usersMapper.updateByPrimaryKeySelective(updateUser);
+        usersRepository.updateById(updateUser);
 
         return queryUserInfo(userId);
     }
@@ -49,7 +47,7 @@ public class CenterUserServiceImpl implements CenterUserService {
         updateUser.setId(userId);
         updateUser.setFace(faceUrl);
         updateUser.setUpdatedTime(new Date());
-        usersMapper.updateByPrimaryKeySelective(updateUser);
+        usersRepository.updateById(updateUser);
         return queryUserInfo(userId);
     }
 
@@ -57,16 +55,16 @@ public class CenterUserServiceImpl implements CenterUserService {
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
     public Boolean updateUserPassword(String userId, String oldPassword, String newPassword) {
-        Users selectUser = new Users();
-        selectUser.setId(userId);
-        selectUser.setPassword(MD5Utils.getMD5Str(oldPassword));
-        Users users = usersMapper.selectOne(selectUser);
+        Users users = usersRepository.lambdaQuery()
+                .eq(Users::getId, userId)
+                .eq(Users::getPassword, MD5Utils.getMD5Str(oldPassword))
+                .one();
         if (users != null) {
             //更新密码
             users.setPassword(MD5Utils.getMD5Str(newPassword));
             users.setUpdatedTime(new Date());
-            int status = usersMapper.updateByPrimaryKeySelective(users);
-            return status == 1 ? true : false;
+            usersRepository.updateById(users);
+            return true;
         }
         return false;
     }

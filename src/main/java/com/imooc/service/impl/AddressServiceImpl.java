@@ -1,12 +1,14 @@
 package com.imooc.service.impl;
 
+import cn.hutool.core.util.IdUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.imooc.enums.StatusEnum;
-import com.imooc.repo.mapper.UserAddressMapper;
+import com.imooc.repo.UserAddressRepository;
 import com.imooc.repo.pojo.UserAddress;
 import com.imooc.repo.pojo.bo.UserAddressBO;
 import com.imooc.service.AddressService;
+import lombok.AllArgsConstructor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,18 +17,18 @@ import org.springframework.util.CollectionUtils;
 import java.util.Date;
 import java.util.List;
 
+@AllArgsConstructor
 @Service
 public class AddressServiceImpl implements AddressService {
 
-    @Autowired
-    private UserAddressMapper userAddressMapper;
+    private final UserAddressRepository userAddressRepository;
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public List<UserAddress> queryAll(String userId) {
-        UserAddress userAddress = new UserAddress();
-        userAddress.setUserId(userId);
-        return userAddressMapper.select(userAddress);
+        return userAddressRepository.lambdaQuery()
+                .eq(UserAddress::getUserId, userId)
+                .list();
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
@@ -41,11 +43,11 @@ public class AddressServiceImpl implements AddressService {
         //2.保存地址到数据库
         UserAddress userAddress = new UserAddress();
         BeanUtils.copyProperties(userAddressBO, userAddress);
-        userAddress.setId(sid.nextShort());
+        userAddress.setId(IdUtil.fastSimpleUUID());
         userAddress.setIsDefault(isDefault);
         userAddress.setCreatedTime(new Date());
         userAddress.setUpdatedTime(new Date());
-        userAddressMapper.insert(userAddress);
+        userAddressRepository.save(userAddress);
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
@@ -55,43 +57,42 @@ public class AddressServiceImpl implements AddressService {
         BeanUtils.copyProperties(userAddressBO, userAddress);
         userAddress.setId(userAddressBO.getAddressId());
         userAddress.setUpdatedTime(new Date());
-        userAddressMapper.updateByPrimaryKeySelective(userAddress);
+        userAddressRepository.updateById(userAddress);
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
     public void delete(String userId, String addressId) {
-        UserAddress userAddress = new UserAddress();
-        userAddress.setId(addressId);
-        userAddress.setUserId(userId);
-        userAddressMapper.delete(userAddress);
+        userAddressRepository.remove(new LambdaQueryWrapper<UserAddress>()
+                .eq(UserAddress::getId, addressId)
+                .eq(UserAddress::getUserId, userId));
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
     public void setDefalut(String userId, String addressId) {
-        //1.默认地址改成非默认
-        UserAddress uaParam = new UserAddress();
-        uaParam.setUserId(userId);
-        uaParam.setIsDefault(StatusEnum.YES.type);
-        UserAddress userAddress = userAddressMapper.selectOne(uaParam);
-        userAddress.setIsDefault(StatusEnum.NO.type);
-        userAddressMapper.updateByPrimaryKeySelective(userAddress);
+        //1.地址全部改非默认（一般也只有一个）
+        userAddressRepository.lambdaUpdate()
+                .eq(UserAddress::getUserId, userId)
+                .eq(UserAddress::getIsDefault, StatusEnum.YES.type)
+                .set(UserAddress::getIsDefault, StatusEnum.NO.type)
+                .update();
 
         //2.设置默认地址
-        UserAddress defaultAddress = new UserAddress();
-        defaultAddress.setId(addressId);
-        defaultAddress.setUserId(userId);
-        defaultAddress.setIsDefault(StatusEnum.YES.type);
-        userAddressMapper.updateByPrimaryKeySelective(defaultAddress);
+        userAddressRepository.lambdaUpdate()
+                .eq(UserAddress::getId, addressId)
+                .eq(UserAddress::getUserId, userId)
+                .eq(UserAddress::getIsDefault, StatusEnum.NO.type)
+                .set(UserAddress::getIsDefault, StatusEnum.YES.type)
+                .update();
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public UserAddress queryUserAddress(String userId, String addressId) {
-        UserAddress userAddress = new UserAddress();
-        userAddress.setId(addressId);
-        userAddress.setUserId(userId);
-        return userAddressMapper.selectOne(userAddress);
+        return userAddressRepository.lambdaQuery()
+                .eq(UserAddress::getId, addressId)
+                .eq(UserAddress::getUserId, userId)
+                .one();
     }
 }

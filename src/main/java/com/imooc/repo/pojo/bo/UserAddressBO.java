@@ -1,19 +1,14 @@
 package com.imooc.repo.pojo.bo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
-@ApiModel("用户收获地址")
 @Data
 public class UserAddressBO {
 
-    @ApiModelProperty(value = "地址id")
     private String addressId;
 
-    @ApiModelProperty(value = "用户id", required = true)
     @NotBlank(message = "用户id不能为空")
     private String userId;
     @NotBlank(message = "收货人不能为空")

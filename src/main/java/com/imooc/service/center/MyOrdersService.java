@@ -2,7 +2,7 @@ package com.imooc.service.center;
 
 import com.imooc.repo.pojo.Orders;
 import com.imooc.repo.pojo.vo.OrderStatusCountsVO;
-import com.imooc.utils.PagedGridResult;
+import com.imooc.utils.PageDto;
 
 public interface MyOrdersService {
 
@@ -12,9 +12,9 @@ public interface MyOrdersService {
      * @param userId
      * @return
      */
-    PagedGridResult queryMyOrders(String userId, Integer orderStatus,
-                                  String keywords,
-                                  Integer page, Integer pageSize);
+    PageDto queryMyOrders(String userId, Integer orderStatus,
+                          String keywords,
+                          Integer page, Integer pageSize);
 
     /**
      * 更新订单状态： 已付款 --> 已发货
@@ -66,5 +66,5 @@ public interface MyOrdersService {
      * @param pageSize
      * @return
      */
-    PagedGridResult getOrderTrend(String userId, Integer page, Integer pageSize);
+    PageDto getOrderTrend(String userId, Integer page, Integer pageSize);
 }

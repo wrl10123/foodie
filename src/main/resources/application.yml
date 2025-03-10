@@ -5,32 +5,23 @@ redis_pwd: 123456
 
 server:
   port: 8088
-  tomcat:
-    uri-encoding: UTF-8
-  max-http-header-size: 80KB
 
 spring:
+  web:
+    resources:
+      add-mappings: false
   datasource:
-    url: jdbc:mysql://localhost:3306/foodie-shop?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${db_host}:3306/foodie-shop?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
     username: root
-    password: WRLwrl123!
-  redis:
-    host: ${redis_host}
-    password: ${redis_pwd}
+    password: ${db_pwd}
+  data:
+    redis:
+      host: ${redis_host}
+      password: ${redis_pwd}
 
-
-mybatis:
-  type-aliases-package: com.imooc.repo.pojo          # 所有POJO类所在包路径
-  mapper-locations: classpath:mapper/*.xml      # mapper映射文件
-  configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-pagehelper:
-  helper-dialect: mysql
-  support-methods-arguments: true
-
-# 通用 Mapper 配置
-mapper:
-  mappers: com.imooc.my.mapper.MyMapper
-  not-empty: false    #例如：username != null时，是否追加 username != ''
-  identity: MYSQL
+management:
+  endpoints:
+    web:
+      exposure:
+        include: []

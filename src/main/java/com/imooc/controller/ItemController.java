@@ -1,6 +1,6 @@
 package com.imooc.controller;
 
-import com.imooc.repo.pojo.es.Items;
+import com.imooc.repo.pojo.Items;
 import com.imooc.repo.pojo.ItemsImg;
 import com.imooc.repo.pojo.ItemsParam;
 import com.imooc.repo.pojo.ItemsSpec;
@@ -9,10 +9,7 @@ import com.imooc.repo.pojo.vo.ItemInfoVO;
 import com.imooc.repo.pojo.vo.ShopcartVO;
 import com.imooc.service.ItemService;
 import com.imooc.utils.IMOOCJSONResult;
-import com.imooc.utils.PagedGridResult;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import com.imooc.utils.PageDto;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +23,6 @@ import java.util.List;
 /**
  * 商品
  */
-@Api(value = "商品接口", tags = {"商品信息展示的相关接口"})
 @RestController
 @RequestMapping("items")
 public class ItemController extends BaseController {
@@ -34,10 +30,8 @@ public class ItemController extends BaseController {
     @Autowired
     private ItemService itemService;
 
-    @ApiOperation(value = "查询商品详情", httpMethod = "GET")
     @GetMapping("info/{itemId}")
     public IMOOCJSONResult carousel(
-            @ApiParam(name = "itemId", value = "商品Id", required = true)
             @PathVariable String itemId) {
         if (StringUtils.isBlank(itemId)) {
             return IMOOCJSONResult.errorMsg("");
@@ -56,10 +50,8 @@ public class ItemController extends BaseController {
         return IMOOCJSONResult.ok(itemInfoVO);
     }
 
-    @ApiOperation(value = "查询商品评价等级", httpMethod = "GET")
     @GetMapping("commentLevel")
     public IMOOCJSONResult commentLevel(
-            @ApiParam(name = "itemId", value = "商品Id", required = true)
             @RequestParam String itemId) {
         if (StringUtils.isBlank(itemId)) {
             return IMOOCJSONResult.errorMsg("");
@@ -68,91 +60,68 @@ public class ItemController extends BaseController {
         return IMOOCJSONResult.ok(vo);
     }
 
-    @ApiOperation(value = "查询商品评论", httpMethod = "GET")
     @GetMapping("comments")
     public IMOOCJSONResult commentLevel(
-            @ApiParam(name = "itemId", value = "商品Id", required = true)
             @RequestParam String itemId,
-            @ApiParam(name = "level", value = "评价等级", required = false)
             @RequestParam Integer level,
-            @ApiParam(name = "page", value = "当前页数", required = false)
             @RequestParam Integer page,
-            @ApiParam(name = "pageSize", value = "每页条数", required = false)
             @RequestParam Integer pageSize) {
         if (StringUtils.isBlank(itemId)) {
             return IMOOCJSONResult.errorMsg("");
         }
-        if (page == null) {
-            page = 1;
-        }
-        if (pageSize == null) {
-            pageSize = COMMENT_PAGE_SIZE;
-        }
-        PagedGridResult result = itemService
-                .queryPagedComments(itemId, level, page, pageSize);
+        PageDto result = itemService.queryPagedComments(itemId, level, page, pageSize);
         return IMOOCJSONResult.ok(result);
     }
 
-    @ApiOperation(value = "搜索商品列表", httpMethod = "GET")
+    /**
+     * 搜索商品列表
+     */
     @GetMapping("search")
     public IMOOCJSONResult search(
-            @ApiParam(name = "keywords", value = "搜索关键字", required = true)
             @RequestParam String keywords,
-            @ApiParam(name = "sort", value = "排序", required = false)
             @RequestParam String sort,
-            @ApiParam(name = "page", value = "当前页数", required = false)
             @RequestParam Integer page,
-            @ApiParam(name = "pageSize", value = "每页条数", required = false)
             @RequestParam Integer pageSize) {
         if (StringUtils.isBlank(keywords)) {
             return IMOOCJSONResult.errorMsg("");
         }
-        if (page == null) {
-            page = 1;
-        }
-        if (pageSize == null) {
-            pageSize = SEARCH_PAGE_SIZE;
-        }
-        PagedGridResult result = itemService
-                .searchItems(keywords, sort, page, pageSize);
+        PageDto result = itemService.searchItems(keywords, sort, page, pageSize);
         return IMOOCJSONResult.ok(result);
     }
 
-    @ApiOperation(value = "根据分类id搜索商品列表", httpMethod = "GET")
+    /**
+     * 根据分类id搜索商品列表
+     *
+     * @param catId    三级分类id
+     * @param sort     排序
+     * @param page     当前页数
+     * @param pageSize 每页条数
+     */
     @GetMapping("catItems")
     public IMOOCJSONResult catItems(
-            @ApiParam(name = "catId", value = "三级分类id", required = true)
             @RequestParam Integer catId,
-            @ApiParam(name = "sort", value = "排序", required = false)
             @RequestParam String sort,
-            @ApiParam(name = "page", value = "当前页数", required = false)
             @RequestParam Integer page,
-            @ApiParam(name = "pageSize", value = "每页条数", required = false)
             @RequestParam Integer pageSize) {
         if (catId == null) {
             return IMOOCJSONResult.errorMsg("");
         }
-        if (page == null) {
-            page = 1;
-        }
-        if (pageSize == null) {
-            pageSize = SEARCH_PAGE_SIZE;
-        }
-        PagedGridResult result = itemService
-                .searchItemsByCat(catId, sort, page, pageSize);
+        PageDto result = itemService.searchItemsByCat(catId, sort, page, pageSize);
         return IMOOCJSONResult.ok(result);
     }
 
-    @ApiOperation(value = "根据商品规格ids查找最新的商品数据", httpMethod = "GET")
+    /**
+     * 根据商品规格ids查找最新的商品数据
+     *
+     * @param itemSpecIds 拼接的规格ids
+     * @return
+     */
     @GetMapping("refresh")
-    public IMOOCJSONResult refresh(
-            @ApiParam(name = "itemSpecIds", value = "拼接的规格ids", required = true, example = "1001,1002")
-            @RequestParam String itemSpecIds) {
+    public IMOOCJSONResult refresh(@RequestParam String itemSpecIds) {
         if (StringUtils.isBlank(itemSpecIds)) {
             return IMOOCJSONResult.ok();
         }
-        List<ShopcartVO> shopcartVOS = itemService
-                .queryItemsBySpecIds(itemSpecIds);
+        List<ShopcartVO> shopcartVOS = itemService.queryItemsBySpecIds(itemSpecIds);
         return IMOOCJSONResult.ok(shopcartVOS);
     }
 }

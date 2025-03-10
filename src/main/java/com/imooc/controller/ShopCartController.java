@@ -4,8 +4,6 @@ import com.imooc.repo.pojo.bo.ShopcartBO;
 import com.imooc.utils.IMOOCJSONResult;
 import com.imooc.utils.JsonUtils;
 import com.imooc.utils.RedisOperator;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,7 +21,6 @@ import java.util.stream.Collectors;
  * 购物车
  */
 @Slf4j
-@Api(value = "购物车", tags = {"购物车接口相关的api"})
 @RestController
 @RequestMapping("shopcart")
 public class ShopCartController extends BaseController {
@@ -33,13 +28,16 @@ public class ShopCartController extends BaseController {
     @Autowired
     private RedisOperator redisOperator;
 
-    @ApiOperation(value = "添加商品到购物车", httpMethod = "POST")
+    /**
+     * 添加商品到购物车
+     *
+     * @param userId
+     * @param shopcartBO
+     * @return
+     */
     @PostMapping("add")
-    public IMOOCJSONResult carousel(
-            @RequestParam String userId,
-            @RequestBody ShopcartBO shopcartBO,
-            HttpServletRequest request,
-            HttpServletResponse response) {
+    public IMOOCJSONResult carousel(@RequestParam String userId,
+                                    @RequestBody ShopcartBO shopcartBO) {
         log.info("{}", shopcartBO);
         if (StringUtils.isBlank(userId)) {
             return IMOOCJSONResult.errorMsg("");
@@ -69,13 +67,16 @@ public class ShopCartController extends BaseController {
         return IMOOCJSONResult.ok();
     }
 
-    @ApiOperation(value = "删除购物车商品", httpMethod = "POST")
+    /**
+     * 删除购物车商品
+     *
+     * @param userId
+     * @param itemSpecId
+     * @return
+     */
     @PostMapping("del")
-    public IMOOCJSONResult del(
-            @RequestParam String userId,
-            @RequestParam String itemSpecId,
-            HttpServletRequest request,
-            HttpServletResponse response) {
+    public IMOOCJSONResult del(@RequestParam String userId,
+                               @RequestParam String itemSpecId) {
         if (StringUtils.isBlank(userId) || StringUtils.isBlank(itemSpecId)) {
             return IMOOCJSONResult.errorMsg("");
         }

@@ -12,8 +12,9 @@ import com.imooc.utils.CookieUtils;
 import com.imooc.utils.IMOOCJSONResult;
 import com.imooc.utils.JsonUtils;
 import com.imooc.utils.RedisOperator;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.redisson.api.RLock;
@@ -30,15 +31,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
-@Api(value = "订单相关接口", tags = {"订单相关api"})
 @RestController
 @RequestMapping("orders")
 public class OrdersController extends BaseController {
@@ -57,7 +54,9 @@ public class OrdersController extends BaseController {
 
     private static final String ORDER_TOKEN = "ORDER_TOKEN:";
 
-    @ApiOperation(value = "获取订单token", notes = "获取订单token", httpMethod = "POST")
+    /**
+     * 获取订单token
+     */
     @PostMapping("getOrderToken")
     public IMOOCJSONResult getOrderToken(HttpSession session) {
         String token = UUID.randomUUID().toString();
@@ -65,7 +64,9 @@ public class OrdersController extends BaseController {
         return IMOOCJSONResult.ok(token);
     }
 
-    @ApiOperation(value = "创建订单", notes = "创建订单", httpMethod = "POST")
+    /**
+     * 创建订单
+     */
     @PostMapping("create")
     public IMOOCJSONResult create(@RequestBody SubmitOrderBO submitOrderBO,
                                   HttpServletRequest request,
@@ -154,7 +155,11 @@ public class OrdersController extends BaseController {
         return HttpStatus.OK.value();
     }
 
-    @ApiOperation(value = "查询订单详情", httpMethod = "POST")
+    /**
+     * 查询订单详情
+     *
+     * @param orderId 订单id
+     */
     @PostMapping("getPaidOrderInfo")
     public IMOOCJSONResult getPaidOrderInfo(String orderId) {
         OrderStatus orderStatus = orderService.queryOrderStatusInfo(orderId);

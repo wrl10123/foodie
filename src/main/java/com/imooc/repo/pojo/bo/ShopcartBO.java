@@ -10,7 +10,7 @@ public class ShopcartBO {
     private String itemName;
     private String specId;
     private String specName;
-    private Integer buyCounts;
+    private int buyCounts;
     private String priceDiscount;
     private String priceNormal;
 

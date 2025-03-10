@@ -1,15 +1,16 @@
 package com.imooc.service.impl;
 
-import com.github.pagehelper.PageHelper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.imooc.enums.CommentLevelEnum;
 import com.imooc.enums.StatusEnum;
+import com.imooc.repo.ItemsCommentsRepository;
+import com.imooc.repo.ItemsImgRepository;
+import com.imooc.repo.ItemsParamRepository;
+import com.imooc.repo.ItemsRepository;
+import com.imooc.repo.ItemsSpecRepository;
 import com.imooc.repo.mapper.CustomItemsMapper;
-import com.imooc.repo.mapper.ItemsCommentsMapper;
-import com.imooc.repo.mapper.ItemsImgMapper;
 import com.imooc.repo.mapper.ItemsMapper;
-import com.imooc.repo.mapper.ItemsParamMapper;
-import com.imooc.repo.mapper.ItemsSpecMapper;
-import com.imooc.repo.pojo.es.Items;
+import com.imooc.repo.pojo.Items;
 import com.imooc.repo.pojo.ItemsComments;
 import com.imooc.repo.pojo.ItemsImg;
 import com.imooc.repo.pojo.ItemsParam;
@@ -18,15 +19,14 @@ import com.imooc.repo.pojo.vo.CommentLevelCountsVO;
 import com.imooc.repo.pojo.vo.ItemCommentVO;
 import com.imooc.repo.pojo.vo.SearchItemsVO;
 import com.imooc.repo.pojo.vo.ShopcartVO;
-import com.imooc.service.BaseService;
 import com.imooc.service.ItemService;
 import com.imooc.utils.DesensitizationUtil;
-import com.imooc.utils.PagedGridResult;
+import com.imooc.utils.PageDto;
+import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import tk.mybatis.mapper.entity.Example;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -34,59 +34,59 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@AllArgsConstructor
 @Service
-public class ItemServiceImpl extends BaseService implements ItemService {
+public class ItemServiceImpl implements ItemService {
 
-    @Autowired
-    private ItemsMapper itemsMapper;
-    @Autowired
-    private ItemsImgMapper itemsImgMapper;
-    @Autowired
-    private ItemsSpecMapper itemsSpecMapper;
-    @Autowired
-    private ItemsParamMapper itemsParamMapper;
-    @Autowired
-    private ItemsCommentsMapper itemsCommentsMapper;
+    private final ItemsMapper itemsMapper;
+
+    private final ItemsRepository itemsRepository;
+    private final ItemsImgRepository itemsImgRepository;
+    private final ItemsSpecRepository itemsSpecRepository;
+    private final ItemsParamRepository itemsParamRepository;
+    private final ItemsCommentsRepository itemsCommentsRepository;
+
+    //todo 待改造
     @Autowired
     private CustomItemsMapper itemsMapperCustom;
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public Items queryItemById(String itemId) {
-        return itemsMapper.selectByPrimaryKey(itemId);
+        return itemsRepository.getById(itemId);
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public List<ItemsImg> queryItemImgList(String itemId) {
-        Example example = new Example(ItemsImg.class);
-        example.createCriteria().andEqualTo("itemId", itemId);
-        return itemsImgMapper.selectByExample(example);
+        return itemsImgRepository.lambdaQuery()
+                .eq(ItemsImg::getItemId, itemId)
+                .list();
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public List<ItemsSpec> queryItemSpecList(String itemId) {
-        Example example = new Example(ItemsSpec.class);
-        example.createCriteria().andEqualTo("itemId", itemId);
-        return itemsSpecMapper.selectByExample(example);
+        return itemsSpecRepository.lambdaQuery()
+                .eq(ItemsSpec::getItemId, itemId)
+                .list();
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public ItemsParam queryItemParam(String itemId) {
-        Example example = new Example(ItemsSpec.class);
-        example.createCriteria().andEqualTo("itemId", itemId);
-        return itemsParamMapper.selectOneByExample(example);
+        return itemsParamRepository.lambdaQuery()
+                .eq(ItemsParam::getItemId, itemId)
+                .one();
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public CommentLevelCountsVO queryCommentCounts(String itemId) {
-        Integer goodCount = getCommentCounts(itemId, CommentLevelEnum.GOOD.type);
-        Integer normalCount = getCommentCounts(itemId, CommentLevelEnum.NORMAL.type);
-        Integer badCount = getCommentCounts(itemId, CommentLevelEnum.BAD.type);
-        Integer totalCount = goodCount + normalCount + badCount;
+        int goodCount = getCommentCounts(itemId, CommentLevelEnum.GOOD.type);
+        int normalCount = getCommentCounts(itemId, CommentLevelEnum.NORMAL.type);
+        int badCount = getCommentCounts(itemId, CommentLevelEnum.BAD.type);
+        int totalCount = goodCount + normalCount + badCount;
         CommentLevelCountsVO vo = new CommentLevelCountsVO();
         vo.setGoodCounts(goodCount);
         vo.setNormalCounts(normalCount);
@@ -96,52 +96,42 @@ public class ItemServiceImpl extends BaseService implements ItemService {
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
-    Integer getCommentCounts(String itemId, Integer level) {
-        ItemsComments itemsComments = new ItemsComments();
-        itemsComments.setItemId(itemId);
-        if (level != null) {
-            itemsComments.setCommentLevel(level);
-        }
-        return itemsCommentsMapper.selectCount(itemsComments);
+    int getCommentCounts(String itemId, Integer level) {
+        Long count = itemsCommentsRepository.lambdaQuery()
+                .eq(ItemsComments::getItemId, itemId)
+                .eq(level != null, ItemsComments::getCommentLevel, level)
+                .count();
+
+        return Math.toIntExact(count);
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
-    public PagedGridResult queryPagedComments(
-            String itemId, Integer level, Integer page, Integer pageSize) {
-        Map<String, Object> map = new HashMap<>();
-        map.put("itemId", itemId);
-        map.put("level", level);
-        PageHelper.startPage(page, pageSize);
-        List<ItemCommentVO> voList = itemsMapperCustom.queryItemComments(map);
-        voList.forEach(vo -> {
-            vo.setNickname(DesensitizationUtil.commonDisplay(vo.getNickname()));
-        });
-        return setterPageGrid(voList, page);
+    public PageDto<ItemCommentVO> queryPagedComments(String itemId, Integer level, int pageNo, int pageSize) {
+        Page<Items> page = Page.of(pageNo, pageSize);
+        Page<ItemCommentVO> pageData = itemsMapper.queryItemComments(itemId, level, page);
+
+        pageData.getRecords().forEach(vo -> vo.setNickname(DesensitizationUtil.commonDisplay(vo.getNickname())));
+
+        return PageDto.of(pageData.getTotal(), pageData.getRecords());
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
-    public PagedGridResult searchItems(
-            String keywords, String sort, Integer page, Integer pageSize) {
-        Map<String, Object> map = new HashMap<>();
-        map.put("keywords", keywords);
-        map.put("sort", sort);
-        PageHelper.startPage(page, pageSize);
-        List<SearchItemsVO> searchItemsVOS = itemsMapperCustom.searchItems(map);
-        return setterPageGrid(searchItemsVOS, page);
+    public PageDto<SearchItemsVO> searchItems(String keywords, String sort, int pageNo, int pageSize) {
+        Page<Items> page = Page.of(pageNo, pageSize);
+        Page<SearchItemsVO> pageData = itemsMapper.searchItems(page, keywords, sort);
+
+        return PageDto.of(pageData.getTotal(), pageData.getRecords());
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
-    public PagedGridResult searchItemsByCat(
-            Integer catId, String sort, Integer page, Integer pageSize) {
-        Map<String, Object> map = new HashMap<>();
-        map.put("catId", catId);
-        map.put("sort", sort);
-        PageHelper.startPage(page, pageSize);
-        List<SearchItemsVO> searchItemsVOS = itemsMapperCustom.searchItemsByCat(map);
-        return setterPageGrid(searchItemsVOS, page);
+    public PageDto<SearchItemsVO> searchItemsByCat( Integer catId, String sort, int pageNo, int pageSize) {
+        Page<Items> page = Page.of(pageNo, pageSize);
+        Page<SearchItemsVO> pageData = itemsMapper.searchItems(page, catId, sort);
+
+        return PageDto.of(pageData.getTotal(), pageData.getRecords());
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
@@ -154,16 +144,16 @@ public class ItemServiceImpl extends BaseService implements ItemService {
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public ItemsSpec queryItemsBySpecId(String specIds) {
-        return itemsSpecMapper.selectByPrimaryKey(specIds);
+        return itemsSpecRepository.getById(specIds);
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public String queryItemMainImgById(String itemId) {
-        ItemsImg item = new ItemsImg();
-        item.setItemId(itemId);
-        item.setIsMain(StatusEnum.YES.type);
-        ItemsImg result = itemsImgMapper.selectOne(item);
+        ItemsImg result = itemsImgRepository.lambdaQuery()
+                .eq(ItemsImg::getItemId, itemId)
+                .eq(ItemsImg::getIsMain, StatusEnum.YES.type)
+                .one();
         if (result == null) {
             return null;
         }

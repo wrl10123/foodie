@@ -13,7 +13,7 @@ import org.springframework.data.elasticsearch.annotations.FieldType;
  * 这里使用旧版本，所以会写上
  */
 @Data
-@Document(indexName = "foodie-items-ik", type = "doc")
+@Document(indexName = "foodie-items-ik")
 @ToString
 public class Items {
     /**

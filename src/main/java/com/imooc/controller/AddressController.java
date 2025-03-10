@@ -4,9 +4,6 @@ import com.imooc.repo.pojo.bo.UserAddressBO;
 import com.imooc.service.AddressService;
 import com.imooc.utils.IMOOCJSONResult;
 import com.imooc.utils.MobileEmailUtils;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,27 +14,18 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Api(value = "地址相关接口", tags = {"收货地址相关api"})
 @RestController
 @RequestMapping("address")
 public class AddressController {
 
-    /**
-     * 1.查询用户的所有收获地址列表
-     * 2.新增
-     * 3.删除
-     * 4.修改
-     * 5.设置默认地址
-     */
-
     @Autowired
     private AddressService addressService;
 
-    @ApiOperation(value = "查询收获地址")
+    /**
+     * 查询收获地址
+     */
     @PostMapping("list")
-    public IMOOCJSONResult list(
-            @ApiParam(name = "userId", value = "用户id", required = true)
-            @RequestParam String userId) {
+    public IMOOCJSONResult list(@RequestParam String userId) {
         if (StringUtils.isBlank(userId)) {
             return IMOOCJSONResult.errorMsg("");
         }
@@ -45,7 +33,9 @@ public class AddressController {
         return IMOOCJSONResult.ok(list);
     }
 
-    @ApiOperation(value = "添加收获地址")
+    /**
+     * 添加收获地址
+     */
     @PostMapping("add")
     public IMOOCJSONResult add(@RequestBody UserAddressBO userAddressBO) {
         IMOOCJSONResult result = checkAddressBo(userAddressBO);
@@ -67,7 +57,9 @@ public class AddressController {
         return IMOOCJSONResult.ok();
     }
 
-    @ApiOperation(value = "修改收获地址")
+    /**
+     * 修改收获地址
+     */
     @PostMapping("update")
     public IMOOCJSONResult update(@RequestBody UserAddressBO userAddressBO) {
         IMOOCJSONResult result = checkAddressBo(userAddressBO);
@@ -81,12 +73,16 @@ public class AddressController {
         return IMOOCJSONResult.ok();
     }
 
-    @ApiOperation(value = "删除收获地址")
+    /**
+     * 删除收获地址
+     *
+     * @param userId    用户id
+     * @param addressId 收获地址id
+     * @return
+     */
     @PostMapping("delete")
-    public IMOOCJSONResult delete(
-            @ApiParam(name = "userId", value = "用户id", required = true)
-            @RequestParam String userId,
-            @RequestParam String addressId) {
+    public IMOOCJSONResult delete(@RequestParam String userId,
+                                  @RequestParam String addressId) {
         if (StringUtils.isBlank(userId)
                 || StringUtils.isBlank(addressId)) {
             return IMOOCJSONResult.errorMsg("");
@@ -95,12 +91,16 @@ public class AddressController {
         return IMOOCJSONResult.ok();
     }
 
-    @ApiOperation(value = "设置默认地址")
+    /**
+     * 设置默认地址
+     *
+     * @param userId    用户id
+     * @param addressId 收获地址id
+     * @return
+     */
     @PostMapping("setDefalut")
-    public IMOOCJSONResult setDefalut(
-            @ApiParam(name = "userId", value = "用户id", required = true)
-            @RequestParam String userId,
-            @RequestParam String addressId) {
+    public IMOOCJSONResult setDefalut(@RequestParam String userId,
+                                      @RequestParam String addressId) {
         if (StringUtils.isBlank(userId)
                 || StringUtils.isBlank(addressId)) {
             return IMOOCJSONResult.errorMsg("");

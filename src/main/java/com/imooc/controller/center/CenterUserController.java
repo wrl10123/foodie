@@ -2,17 +2,16 @@ package com.imooc.controller.center;
 
 import com.imooc.controller.BaseController;
 import com.imooc.repo.pojo.Users;
-import com.imooc.repo.pojo.vo.UsersVO;
 import com.imooc.repo.pojo.bo.center.CenterUserBO;
+import com.imooc.repo.pojo.vo.UsersVO;
 import com.imooc.resource.FileUpload;
 import com.imooc.service.center.CenterUserService;
 import com.imooc.utils.CookieUtils;
 import com.imooc.utils.DateUtils;
 import com.imooc.utils.IMOOCJSONResult;
 import com.imooc.utils.JsonUtils;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,8 +23,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -33,7 +30,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 
-@Api(value = "用户信息相关接口", tags = {"用户信息详情api"})
 @RestController
 @RequestMapping("userInfo")
 public class CenterUserController extends BaseController {
@@ -43,11 +39,16 @@ public class CenterUserController extends BaseController {
     @Autowired
     private FileUpload fileUpload;
 
-    @ApiOperation(value = "修改用户信息")
+    /**
+     * 修改用户信息
+     *
+     * @param userId       用户id
+     * @param centerUserBO
+     * @param result
+     */
     @PostMapping("update")
     public IMOOCJSONResult update(HttpServletRequest request,
                                   HttpServletResponse response,
-                                  @ApiParam(name = "userId", value = "用户id", required = true)
                                   @RequestParam String userId,
                                   @RequestBody @Valid CenterUserBO centerUserBO,
                                   BindingResult result) {
@@ -64,13 +65,16 @@ public class CenterUserController extends BaseController {
         return IMOOCJSONResult.ok();
     }
 
-    @ApiOperation(value = "用户头像修改")
+    /**
+     * 用户头像修改
+     *
+     * @param userId 用户id
+     * @param file   用户头像
+     */
     @PostMapping("uploadFace")
     public IMOOCJSONResult uploadFace(HttpServletRequest request,
                                       HttpServletResponse response,
-                                      @ApiParam(name = "userId", value = "用户id", required = true)
                                       @RequestParam String userId,
-                                      @ApiParam(name = "file", value = "用户头像", required = true)
                                       MultipartFile file) {
         if (file == null) {
             return IMOOCJSONResult.errorMsg("文件不能为空");
@@ -157,15 +161,18 @@ public class CenterUserController extends BaseController {
         }
     }
 
-    @ApiOperation(value = "修改用户密码", httpMethod = "POST")
+    /**
+     * 修改用户密码
+     *
+     * @param userId      用户id
+     * @param oldPassword 用户旧密码
+     * @param newPassword 用户新密码
+     * @return
+     */
     @PostMapping("updatePassword")
-    public IMOOCJSONResult updatePassword(
-            @ApiParam(name = "userId", value = "用户id", required = true)
-            @RequestParam String userId,
-            @ApiParam(name = "oldPassword", value = "用户旧密码", required = true)
-            @RequestParam String oldPassword,
-            @ApiParam(name = "newPassword", value = "用户新密码", required = true)
-            @RequestParam String newPassword) {
+    public IMOOCJSONResult updatePassword(@RequestParam String userId,
+                                          @RequestParam String oldPassword,
+                                          @RequestParam String newPassword) {
         Boolean status = centerUserService.updateUserPassword(userId, oldPassword, newPassword);
         if (status) {
             return IMOOCJSONResult.ok();

@@ -1,9 +1,8 @@
 package com.imooc.service;
 
-import com.imooc.utils.PagedGridResult;
+import com.imooc.utils.PageDto;
 
 public interface EsService {
 
-    PagedGridResult searchItems(String keywords, String sort,
-                                Integer page, Integer pageSize);
+    PageDto searchItems(String keywords, String sort, Integer page, Integer pageSize);
 }

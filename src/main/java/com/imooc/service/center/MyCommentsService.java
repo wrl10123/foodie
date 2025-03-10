@@ -2,7 +2,7 @@ package com.imooc.service.center;
 
 import com.imooc.repo.pojo.OrderItems;
 import com.imooc.repo.pojo.bo.center.OrderItemsCommentsBO;
-import com.imooc.utils.PagedGridResult;
+import com.imooc.utils.PageDto;
 
 import java.util.List;
 
@@ -33,7 +33,7 @@ public interface MyCommentsService {
      * @param pageSize
      * @return
      */
-    PagedGridResult queryMyComments(String userId, Integer page, Integer pageSize);
+    PageDto queryMyComments(String userId, Integer page, Integer pageSize);
 
 
 }

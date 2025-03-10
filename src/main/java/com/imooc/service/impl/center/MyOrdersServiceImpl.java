@@ -1,11 +1,12 @@
 package com.imooc.service.impl.center;
 
-import com.github.pagehelper.PageHelper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.imooc.enums.OrderStatusEnum;
 import com.imooc.enums.StatusEnum;
-import com.imooc.repo.mapper.CustomOrdersMapper;
-import com.imooc.repo.mapper.OrderItemsMapper;
-import com.imooc.repo.mapper.OrderStatusMapper;
+import com.imooc.repo.OrderItemsRepository;
+import com.imooc.repo.OrderStatusRepository;
+import com.imooc.repo.OrdersRepository;
 import com.imooc.repo.mapper.OrdersMapper;
 import com.imooc.repo.pojo.OrderItems;
 import com.imooc.repo.pojo.OrderStatus;
@@ -13,16 +14,14 @@ import com.imooc.repo.pojo.Orders;
 import com.imooc.repo.pojo.vo.MyOrdersVO;
 import com.imooc.repo.pojo.vo.MySubOrderItemVO;
 import com.imooc.repo.pojo.vo.OrderStatusCountsVO;
-import com.imooc.service.BaseService;
 import com.imooc.service.center.MyOrdersService;
-import com.imooc.utils.PagedGridResult;
+import com.imooc.utils.PageDto;
+import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import tk.mybatis.mapper.entity.Example;
 
 import java.util.Date;
 import java.util.HashMap;
@@ -31,38 +30,31 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+@AllArgsConstructor
 @Service
-public class MyOrdersServiceImpl extends BaseService implements MyOrdersService {
+public class MyOrdersServiceImpl implements MyOrdersService {
 
-    @Autowired
-    private CustomOrdersMapper customOrdersMapper;
-    @Autowired
-    private OrderStatusMapper orderStatusMapper;
-    @Autowired
-    private OrdersMapper ordersMapper;
-    @Autowired
-    private OrderItemsMapper orderItemsMapper;
+    private final OrdersMapper ordersMapper;
+
+    private final OrdersRepository ordersRepository;
+    private final OrderItemsRepository orderItemsRepository;
+    private final OrderStatusRepository orderStatusRepository;
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
-    public PagedGridResult queryMyOrders(
-            String userId, Integer orderStatus, String keywords, Integer page, Integer pageSize) {
+    public PageDto queryMyOrders(String userId, Integer orderStatus, String keywords, Integer pageNo, Integer pageSize) {
+        Page<Orders> page = Page.of(pageNo, pageSize);
         //扩展。根据关键字查询
         if (StringUtils.isNotBlank(keywords)) {
-            return queryMyOrders2(userId, orderStatus, keywords, page, pageSize);
+            return queryMyOrders2(userId, orderStatus, keywords, page);
         }
-        //原版的正常查询
-        Map<String, Object> map = new HashMap<>();
-        map.put("userId", userId);
-        if (orderStatus != null) {
-            map.put("orderStatus", orderStatus);
-        }
-        PageHelper.startPage(page, pageSize);
-        List<MyOrdersVO> myOrdersVOS = customOrdersMapper.queryMyOrders(map);
-        return setterPageGrid(myOrdersVOS, page);
+        IPage<MyOrdersVO> pageData = ordersMapper.queryMyOrders(userId, orderStatus, page);
+        return PageDto.of(pageData.getTotal(), pageData.getRecords());
+
     }
 
     /**
+     * todo 未完成
      * 来个扩展，添加订单模糊搜索功能，如果是在业务逻辑中完成查询
      * 1. 查询拿到orderList
      * 2. 根据orderIdList查询订单item
@@ -71,47 +63,45 @@ public class MyOrdersServiceImpl extends BaseService implements MyOrdersService 
      * @param userId
      * @param orderStatus
      * @param keywords
-     * @param page
-     * @param pageSize
      */
-    private PagedGridResult queryMyOrders2(
-            String userId, Integer orderStatus, String keywords, Integer page, Integer pageSize) {
+    private PageDto queryMyOrders2(String userId, Integer orderStatus, String keywords, Page<Orders> page) {
         //根据用户id查询订单
-        Example orderExample = new Example(Orders.class);
-        Example.Criteria criteria = orderExample.createCriteria();
-        criteria.andEqualTo("isDelete", 0)
-                .andEqualTo("userId", userId);
-        if (orderStatus != null) {
-            criteria.andEqualTo("orderStatus", orderStatus);
-        }
-        orderExample.setOrderByClause("updated_time asc");
-        PageHelper.startPage(page, pageSize);
-        List<Orders> orderList = ordersMapper.selectByExample(orderExample);
-        List<String> orderIdList = orderList.stream().map(e -> e.getId()).collect(Collectors.toList());
+        List<Orders> orderList = ordersRepository.lambdaQuery()
+                .eq(Orders::getUserId, userId)
+                .eq(Orders::getIsDelete, StatusEnum.NO.type)
+//                .eq(orderStatus != null, Orders::get, orderStatus)
+                .orderByDesc(Orders::getUpdatedTime)
+                .list();
+
+        List<String> orderIdList = orderList.stream()
+                .map(Orders::getId)
+                .collect(Collectors.toList());
 
         //查询订单状态
-        Example orderStatusExample = new Example(OrderItems.class);
-        orderStatusExample.createCriteria().andIn("orderId", orderIdList);
-        List<OrderStatus> orderStatusList = orderStatusMapper.selectByExample(orderStatusExample);
+        List<OrderStatus> orderStatusList = orderStatusRepository.lambdaQuery()
+                .in(OrderStatus::getOrderId, orderIdList)
+                .list();
         Map<String, Integer> orderStatusMap = orderStatusList
-                .stream().collect(Collectors.toMap(e -> e.getOrderId(), e -> e.getOrderStatus()));
+                .stream().collect(Collectors.toMap(OrderStatus::getOrderId, OrderStatus::getOrderStatus));
 
         //查询订单item
-        Example orderItemExample = new Example(OrderItems.class);
-        orderItemExample.createCriteria().andIn("orderId", orderIdList)
-                .andLike("itemName", "%" + keywords + "%");
-        List<OrderItems> orderItemList = orderItemsMapper.selectByExample(orderItemExample);
+        List<OrderItems> orderItemList = orderItemsRepository.lambdaQuery()
+                .in(OrderItems::getOrderId, orderIdList)
+                .like(OrderItems::getItemName, keywords)
+                .list();
 
         //组装vo
         List<MyOrdersVO> myOrdersVOS = transferOrdersVO(orderList, orderItemList, orderStatusMap);
-        return setterPageGrid(myOrdersVOS, page);
+        return PageDto.of(page.getTotal(), myOrdersVOS);
     }
 
     //花里胡哨的order转orderVO
     private List<MyOrdersVO> transferOrdersVO(List<Orders> orderList,
                                               List<OrderItems> orderItemList,
                                               Map<String, Integer> orderStatusMap) {
-        Set<String> orderIdSet = orderItemList.stream().map(e -> e.getOrderId()).collect(Collectors.toSet());
+        Set<String> orderIdSet = orderItemList.stream()
+                .map(OrderItems::getOrderId).
+                collect(Collectors.toSet());
         //过滤 -> 这个order有item才组装vo
         return orderList.stream()
                 .filter(e -> orderIdSet.contains(e.getId()))
@@ -139,55 +129,48 @@ public class MyOrdersServiceImpl extends BaseService implements MyOrdersService 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
     public void updateDeliverOrderStatus(String orderId) {
-        OrderStatus updateOrder = new OrderStatus();
-        updateOrder.setOrderStatus(OrderStatusEnum.WAIT_RECEIVE.type);
-        updateOrder.setDeliverTime(new Date());
-
-        Example example = new Example(OrderStatus.class);
-        example.createCriteria()
-                .andEqualTo("orderId", orderId)
-                .andEqualTo("orderStatus", OrderStatusEnum.WAIT_DELIVER.type);
-        orderStatusMapper.updateByExampleSelective(updateOrder, example);
+        orderStatusRepository.lambdaUpdate()
+                .eq(OrderStatus::getOrderId, orderId)
+                .eq(OrderStatus::getOrderStatus, OrderStatusEnum.WAIT_DELIVER.type)
+                .set(OrderStatus::getOrderStatus, OrderStatusEnum.WAIT_RECEIVE.type)
+                .set(OrderStatus::getDeliverTime, new Date())
+                .update();
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public Orders queryMyOrder(String userId, String orderId) {
-        Orders orders = new Orders();
-        orders.setUserId(userId);
-        orders.setId(orderId);
-        orders.setIsDelete(StatusEnum.NO.type);
-        return ordersMapper.selectOne(orders);
+        return ordersRepository.lambdaQuery()
+                .eq(Orders::getId, orderId)
+                .eq(Orders::getUserId, userId)
+                .eq(Orders::getIsDelete, StatusEnum.NO.type)
+                .one();
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
     public Boolean updateReceiveOrderStatus(String orderId) {
-        OrderStatus updateOrder = new OrderStatus();
-        updateOrder.setOrderStatus(OrderStatusEnum.SUCCESS.type);
-        updateOrder.setSuccessTime(new Date());
+        orderStatusRepository.lambdaUpdate()
+                .eq(OrderStatus::getOrderId, orderId)
+                .eq(OrderStatus::getOrderStatus, OrderStatusEnum.WAIT_RECEIVE.type)
+                .set(OrderStatus::getOrderStatus, OrderStatusEnum.SUCCESS.type)
+                .set(OrderStatus::getSuccessTime, new Date())
+                .update();
 
-        Example example = new Example(OrderStatus.class);
-        example.createCriteria()
-                .andEqualTo("orderId", orderId)
-                .andEqualTo("orderStatus", OrderStatusEnum.WAIT_RECEIVE.type);
-        int result = orderStatusMapper.updateByExampleSelective(updateOrder, example);
-        return result == 1 ? true : false;
+        return true;
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public Boolean deleteOrderStatus(String userId, String orderId) {
-        Orders updateOrder = new Orders();
-        updateOrder.setIsDelete(StatusEnum.YES.type);
-        updateOrder.setUpdatedTime(new Date());
+        ordersRepository.lambdaUpdate()
+                .eq(Orders::getId, orderId)
+                .eq(Orders::getUserId, userId)
+                .set(Orders::getIsDelete, StatusEnum.YES.type)
+                .set(Orders::getUpdatedTime, new Date())
+                .update();
 
-        Example example = new Example(Orders.class);
-        example.createCriteria()
-                .andEqualTo("id", orderId)
-                .andEqualTo("userId", userId);
-        int result = ordersMapper.updateByExampleSelective(updateOrder, example);
-        return result == 1 ? true : false;
+        return true;
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
@@ -196,24 +179,24 @@ public class MyOrdersServiceImpl extends BaseService implements MyOrdersService 
         Map<String, Object> map = new HashMap<>();
         map.put("userId", userId);
         map.put("orderStatus", OrderStatusEnum.WAIT_PAY.type);
-        int waitPay = customOrdersMapper.getMyOrderStatusCounts(map);
-        map.put("orderStatus", OrderStatusEnum.WAIT_DELIVER.type);
-        int waitDeliver = customOrdersMapper.getMyOrderStatusCounts(map);
-        map.put("orderStatus", OrderStatusEnum.WAIT_RECEIVE.type);
-        int waitReceive = customOrdersMapper.getMyOrderStatusCounts(map);
-        map.put("orderStatus", OrderStatusEnum.SUCCESS.type);
-        map.put("isComment", StatusEnum.YES.type);
-        int success = customOrdersMapper.getMyOrderStatusCounts(map);
-
-        return new OrderStatusCountsVO(waitPay, waitDeliver, waitReceive, success);
+//        int waitPay = customOrdersMapper.getMyOrderStatusCounts(map);
+//        map.put("orderStatus", OrderStatusEnum.WAIT_DELIVER.type);
+//        int waitDeliver = customOrdersMapper.getMyOrderStatusCounts(map);
+//        map.put("orderStatus", OrderStatusEnum.WAIT_RECEIVE.type);
+//        int waitReceive = customOrdersMapper.getMyOrderStatusCounts(map);
+//        map.put("orderStatus", OrderStatusEnum.SUCCESS.type);
+//        map.put("isComment", StatusEnum.YES.type);
+//        int success = customOrdersMapper.getMyOrderStatusCounts(map);
+//        return new OrderStatusCountsVO(waitPay, waitDeliver, waitReceive, success);
+        return new OrderStatusCountsVO(0, 0, 0, 0);
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
-    public PagedGridResult getOrderTrend(String userId, Integer page, Integer pageSize) {
-        PageHelper.startPage(page, pageSize);
-        List<OrderStatus> orderStatusList = customOrdersMapper.getMyOrderTrend(userId);
-        return setterPageGrid(orderStatusList, page);
+    public PageDto getOrderTrend(String userId, Integer pageNo, Integer pageSize) {
+        Page<Orders> page = Page.of(pageNo, pageSize);
+        IPage<OrderStatus> pageData = ordersMapper.getMyOrderTrend(userId, page);
+        return PageDto.of(pageData.getTotal(), pageData.getRecords());
     }
 
 

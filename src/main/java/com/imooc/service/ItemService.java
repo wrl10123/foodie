@@ -1,12 +1,12 @@
 package com.imooc.service;
 
-import com.imooc.repo.pojo.es.Items;
+import com.imooc.repo.pojo.Items;
 import com.imooc.repo.pojo.ItemsImg;
 import com.imooc.repo.pojo.ItemsParam;
 import com.imooc.repo.pojo.ItemsSpec;
 import com.imooc.repo.pojo.vo.CommentLevelCountsVO;
 import com.imooc.repo.pojo.vo.ShopcartVO;
-import com.imooc.utils.PagedGridResult;
+import com.imooc.utils.PageDto;
 
 import java.util.List;
 
@@ -60,8 +60,7 @@ public interface ItemService {
      * @param pageSize 每页显示的条数
      * @return
      */
-    PagedGridResult queryPagedComments(
-            String itemId, Integer level, Integer page, Integer pageSize);
+    PageDto queryPagedComments(String itemId, Integer level, int page, int pageSize);
 
     /**
      * @param keywords 搜索的关键字
@@ -70,8 +69,7 @@ public interface ItemService {
      * @param pageSize
      * @return
      */
-    PagedGridResult searchItems(
-            String keywords, String sort, Integer page, Integer pageSize);
+    PageDto searchItems(String keywords, String sort, int page, int pageSize);
 
     /**
      * @param catId    分类id
@@ -80,8 +78,7 @@ public interface ItemService {
      * @param pageSize
      * @return
      */
-    PagedGridResult searchItemsByCat(
-            Integer catId, String sort, Integer page, Integer pageSize);
+    PageDto searchItemsByCat(Integer catId, String sort, int page, int pageSize);
 
     /**
      * 根据规格ids查询最新购物车中的商品数据。用于刷新渲染购物车中的商品数数据

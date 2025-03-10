@@ -1,20 +1,6 @@
-#git的忽略文件，推送时需要忽略什么文件，直接写文件名就可以
-
-*.class
-
-#package file
-
-*.war
-*.ear
-
 #maven file。忽略target文件夹下的所有文件
 target/
 logs/
-
-#eclipse file
-.settings/
-.project
-.classpath
 
 #idea file
 .idea/
@@ -30,9 +16,6 @@ logs/
 *.patch
 *.tmp
 
-#系统级的忽略 system ignore
-.DS_Store
-Thumbs.db
 
 
 

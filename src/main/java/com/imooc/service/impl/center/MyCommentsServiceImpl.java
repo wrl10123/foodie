@@ -1,54 +1,48 @@
 package com.imooc.service.impl.center;
 
-import com.github.pagehelper.PageHelper;
+import cn.hutool.core.util.IdUtil;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.imooc.enums.StatusEnum;
-import com.imooc.repo.mapper.CustomItemsCommentsMapper;
-import com.imooc.repo.mapper.ItemsCommentsMapper;
-import com.imooc.repo.mapper.OrderItemsMapper;
-import com.imooc.repo.mapper.OrderStatusMapper;
-import com.imooc.repo.mapper.OrdersMapper;
+import com.imooc.repo.ItemsCommentsRepository;
+import com.imooc.repo.ItemsImgRepository;
+import com.imooc.repo.OrderItemsRepository;
+import com.imooc.repo.OrderStatusRepository;
+import com.imooc.repo.OrdersRepository;
 import com.imooc.repo.pojo.ItemsComments;
+import com.imooc.repo.pojo.ItemsImg;
 import com.imooc.repo.pojo.OrderItems;
 import com.imooc.repo.pojo.OrderStatus;
 import com.imooc.repo.pojo.Orders;
 import com.imooc.repo.pojo.bo.center.OrderItemsCommentsBO;
 import com.imooc.repo.pojo.vo.MyCommentVO;
-import com.imooc.service.BaseService;
 import com.imooc.service.center.MyCommentsService;
-import com.imooc.utils.PagedGridResult;
-import org.n3r.idworker.Sid;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.imooc.utils.PageDto;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+@AllArgsConstructor
 @Service
-public class MyCommentsServiceImpl extends BaseService implements MyCommentsService {
+public class MyCommentsServiceImpl implements MyCommentsService {
 
-    @Autowired
-    private OrderItemsMapper orderItemsMapper;
-    @Autowired
-    private Sid sid;
-    @Autowired
-    private ItemsCommentsMapper itemsCommentsMapper;
-    @Autowired
-    private OrdersMapper ordersMapper;
-    @Autowired
-    private OrderStatusMapper orderStatusMapper;
-    @Autowired
-    private CustomItemsCommentsMapper customItemsCommentsMapper;
+    private final OrdersRepository ordersRepository;
+    private final OrderItemsRepository orderItemsRepository;
+    private final OrderStatusRepository orderStatusRepository;
+    private final ItemsCommentsRepository itemsCommentsRepository;
+    private final ItemsImgRepository itemsImgRepository;
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public List<OrderItems> queryPendingComment(String orderId) {
-        OrderItems queryOrder = new OrderItems();
-        queryOrder.setOrderId(orderId);
-        return orderItemsMapper.select(queryOrder);
+        return orderItemsRepository.lambdaQuery()
+                .eq(OrderItems::getOrderId, orderId)
+                .list();
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
@@ -57,7 +51,7 @@ public class MyCommentsServiceImpl extends BaseService implements MyCommentsServ
         //1. 保存评价
         for (OrderItemsCommentsBO commentsBO : commentList) {
             ItemsComments insertItemComments = new ItemsComments();
-            insertItemComments.setId(sid.nextShort());
+            insertItemComments.setId(IdUtil.getSnowflakeNextIdStr());
             insertItemComments.setUserId(userId);
             insertItemComments.setCommentLevel(commentsBO.getCommentLevel());
             insertItemComments.setContent(commentsBO.getContent());
@@ -67,29 +61,62 @@ public class MyCommentsServiceImpl extends BaseService implements MyCommentsServ
             insertItemComments.setSepcName(commentsBO.getItemSpecName());
             insertItemComments.setUpdatedTime(new Date());
             insertItemComments.setCreatedTime(new Date());
-            itemsCommentsMapper.insert(insertItemComments);
+            itemsCommentsRepository.save(insertItemComments);
         }
         //2. 修改订单的评价状态
         Orders orders = new Orders();
         orders.setId(orderId);
         orders.setIsComment(StatusEnum.YES.type);
-        ordersMapper.updateByPrimaryKeySelective(orders);
+        ordersRepository.lambdaUpdate()
+                .eq(Orders::getId, orderId)
+                .set(Orders::getIsComment, StatusEnum.YES.type)
+                .update();
         //3. 更新订单状态的留言时间
-        OrderStatus orderStatus = new OrderStatus();
-        orderStatus.setOrderId(orderId);
-        orderStatus.setCommentTime(new Date());
-        orderStatusMapper.updateByPrimaryKeySelective(orderStatus);
+        orderStatusRepository.lambdaUpdate()
+                .eq(OrderStatus::getOrderId, orderId)
+                .set(OrderStatus::getCommentTime, new Date())
+                .update();
     }
 
     @Override
-    public PagedGridResult queryMyComments(String userId, Integer page, Integer pageSize) {
-        Map<String, Object> map = new HashMap<>();
-        map.put("userId", userId);
+    public PageDto queryMyComments(String userId, Integer pageNo, Integer pageSize) {
+        Page<ItemsComments> page = Page.of(pageNo, pageSize);
 
-        PageHelper.startPage(page, pageSize);
+        Page<ItemsComments> pageData = itemsCommentsRepository.lambdaQuery()
+                .eq(ItemsComments::getUserId, userId)
+                .orderByDesc(ItemsComments::getUpdatedTime)
+                .page(page);
 
-        List<MyCommentVO> myCommentVOS = customItemsCommentsMapper.queryMyComments(map);
+        if (pageData.getTotal() == 0) {
+            return PageDto.of();
+        }
 
-        return setterPageGrid(myCommentVOS, page);
+        List<String> itemIds = pageData.getRecords().stream().map(ItemsComments::getItemId).toList();
+
+        List<ItemsImg> imgList = itemsImgRepository.lambdaQuery()
+                .in(ItemsImg::getItemId, itemIds)
+                .eq(ItemsImg::getIsMain, StatusEnum.YES.type)
+                .list();
+
+        Map<String, String> imgMap = imgList.stream()
+                .collect(Collectors.toMap(ItemsImg::getItemId, ItemsImg::getUrl));
+
+        List<MyCommentVO> list = pageData.getRecords().stream()
+                .map(e -> getMyCommentVO(e, imgMap))
+                .toList();
+
+        return PageDto.of(page.getTotal(), list);
+    }
+
+    private static MyCommentVO getMyCommentVO(ItemsComments e, Map<String, String> imgMap) {
+        MyCommentVO vo = new MyCommentVO();
+        vo.setCommentId(e.getId());
+        vo.setContent(e.getContent());
+        vo.setItemId(e.getItemId());
+        vo.setItemName(e.getItemName());
+        vo.setItemImg(imgMap.get(e.getItemId()));
+        vo.setSpecName(e.getSepcName());
+        vo.setCreatedTime(e.getCreatedTime());
+        return vo;
     }
 }

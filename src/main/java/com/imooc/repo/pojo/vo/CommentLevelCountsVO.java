@@ -9,9 +9,9 @@ import lombok.Data;
 @Data
 public class CommentLevelCountsVO {
 
-    private Integer totalCounts;
-    private Integer goodCounts;
-    private Integer normalCounts;
-    private Integer badCounts;
+    private int totalCounts;
+    private int goodCounts;
+    private int normalCounts;
+    private int badCounts;
 
 }

@@ -21,8 +21,8 @@ public class BaseController {
     public static final String FOODIE_SHOPCART = "shopcart";
     public static final String ERROR_IMG_FILE = "图片格式不正确";
 
-    public static final Integer COMMENT_PAGE_SIZE = 10;
-    public static final Integer SEARCH_PAGE_SIZE = 20;
+    public static final int COMMENT_PAGE_SIZE = 10;
+    public static final int SEARCH_PAGE_SIZE = 20;
 
     public static final String REDIS_USER_TOKEN = "REDIS_USER_TOKEN";
 

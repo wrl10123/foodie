@@ -12,9 +12,6 @@ import com.imooc.utils.IMOOCJSONResult;
 import com.imooc.utils.JsonUtils;
 import com.imooc.utils.JsonUtils2;
 import com.imooc.utils.RedisOperator;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,7 +24,6 @@ import java.util.List;
 /**
  * 首页
  */
-@Api(value = "首页", tags = {"首页展示的相关接口"})
 @RestController
 @RequestMapping("index")
 public class IndexController {
@@ -42,7 +38,9 @@ public class IndexController {
 
     private static final String REDIS_PRE = "index:";
 
-    @ApiOperation(value = "获取首页轮播图列表", httpMethod = "GET")
+    /**
+     * 获取首页轮播图列表
+     */
     @GetMapping("carousel")
     public IMOOCJSONResult carousel() {
         List<Carousel> carousels = null;
@@ -57,7 +55,9 @@ public class IndexController {
 
     }
 
-    @ApiOperation(value = "获取商品分类(一级分类)", httpMethod = "GET")
+    /**
+     * 获取商品分类(一级分类)
+     */
     @GetMapping("cats")
     public IMOOCJSONResult cats() {
         List<Category> categories = null;
@@ -71,11 +71,14 @@ public class IndexController {
         return IMOOCJSONResult.ok(categories);
     }
 
-    @ApiOperation(value = "获取商品分类", httpMethod = "GET")
+    /**
+     * 获取商品分类
+     *
+     * @param rootCatId 一级分类id
+     * @return
+     */
     @GetMapping("subCat/{rootCatId}")
-    public IMOOCJSONResult subCat(
-            @ApiParam(name = "rootCatId", value = "一级分类id", required = true)
-            @PathVariable Integer rootCatId) {
+    public IMOOCJSONResult subCat(@PathVariable Integer rootCatId) {
         if (rootCatId == null) {
             return IMOOCJSONResult.errorMsg("");
         }
@@ -90,11 +93,14 @@ public class IndexController {
         return IMOOCJSONResult.ok(subCatList);
     }
 
-    @ApiOperation(value = "查询每个一级分类下面的最6条商品", httpMethod = "GET")
+    /**
+     * 查询每个一级分类下面的最6条商品
+     *
+     * @param rootCatId 一级分类id
+     * @return
+     */
     @GetMapping("sixNewItems/{rootCatId}")
-    public IMOOCJSONResult sixNewItems(
-            @ApiParam(name = "rootCatId", value = "一级分类id", required = true)
-            @PathVariable Integer rootCatId) {
+    public IMOOCJSONResult sixNewItems(@PathVariable Integer rootCatId) {
         if (rootCatId == null) {
             return IMOOCJSONResult.errorMsg("");
         }

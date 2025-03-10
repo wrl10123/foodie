@@ -1,6 +1,6 @@
 package com.imooc.repo.pojo.vo;
 
-import com.imooc.repo.pojo.es.Items;
+import com.imooc.repo.pojo.Items;
 import com.imooc.repo.pojo.ItemsImg;
 import com.imooc.repo.pojo.ItemsParam;
 import com.imooc.repo.pojo.ItemsSpec;
