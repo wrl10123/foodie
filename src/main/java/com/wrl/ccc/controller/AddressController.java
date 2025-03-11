@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 地址管理
+ */
 @RestController
 @RequestMapping("address")
 public class AddressController {

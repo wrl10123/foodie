@@ -22,13 +22,12 @@ public interface OrdersMapper extends BaseMapper<Orders> {
             "    os.order_status as orderStatus" +
             " from orders od" +
             " left join order_status os on od.id = os.order_id" +
-            " where od.user_id = userId" +
+            " where od.user_id = #{userId}" +
             " and od.is_delete = 0" +
             " <if test='orderStatus != null'>" +
             "    and os.order_status = #{orderStatus}" +
             " </if>" +
             " order by updated_time asc" +
-            " limit #{page.offset}, #{page.size}" +
             "</script>")
     IPage<MyOrdersVO> queryMyOrders(@Param("userId") String userId,
                                     @Param("orderStatus") Integer orderStatus,

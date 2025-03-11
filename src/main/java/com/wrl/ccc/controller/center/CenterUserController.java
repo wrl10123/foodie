@@ -31,6 +31,9 @@ import java.io.InputStream;
 import java.util.Date;
 import java.util.Map;
 
+/**
+ * 用户中心/用户信息
+ */
 @RestController
 @RequestMapping("userInfo")
 public class CenterUserController extends BaseController {
@@ -57,9 +60,9 @@ public class CenterUserController extends BaseController {
             Map<String, String> errors = getErrors(result);
             return Result.errorMap(errors);
         }
-        Users users = centerUserService.updateUserInfo(userId, centerUserBO);
+        Result resp = centerUserService.updateUserInfo(userId, centerUserBO);
         //重置token
-        UsersVO usersVO = setTokenUser(users);
+        UsersVO usersVO = setTokenUser((Users) resp.getData());
         CookieUtils.setCookie(request, response, "user",
                 JSONUtil.toJsonStr(usersVO), true);
 
@@ -104,9 +107,9 @@ public class CenterUserController extends BaseController {
                 + File.separator + newFileName;
         //由于浏览器可能存在缓存，所以这里要添加一个时间戳
         imageServerUrl += "?t=" + DateUtil.format(new Date(), Const.DATE_PATTERN);
-        Users users = centerUserService.updateUserFace(userId, imageServerUrl);
+        Result resp = centerUserService.updateUserFace(userId, imageServerUrl);
         //重置token
-        UsersVO usersVO = setTokenUser(users);
+        UsersVO usersVO = setTokenUser((Users) resp.getData());
         //设置cookie
         CookieUtils.setCookie(request, response, "user",
                 JSONUtil.toJsonStr(usersVO), true);

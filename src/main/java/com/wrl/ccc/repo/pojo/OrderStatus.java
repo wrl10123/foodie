@@ -16,8 +16,6 @@ public class OrderStatus {
     @TableId
     private String orderId;
 
-    private String userId;
-
     /**
      * 订单状态
      */

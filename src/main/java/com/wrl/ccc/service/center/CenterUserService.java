@@ -1,5 +1,6 @@
 package com.wrl.ccc.service.center;
 
+import com.wrl.ccc.api.Result;
 import com.wrl.ccc.api.bo.center.CenterUserBO;
 import com.wrl.ccc.repo.pojo.Users;
 
@@ -11,7 +12,7 @@ public interface CenterUserService {
      * @param userId
      * @return
      */
-    Users queryUserInfo(String userId);
+    Result queryUserInfo(String userId);
 
     /**
      * 修改用户信息
@@ -19,7 +20,7 @@ public interface CenterUserService {
      * @param userId
      * @param centerUserBO
      */
-    Users updateUserInfo(String userId, CenterUserBO centerUserBO);
+    Result updateUserInfo(String userId, CenterUserBO centerUserBO);
 
 
     /**
@@ -29,7 +30,7 @@ public interface CenterUserService {
      * @param faceUrl
      * @return
      */
-    Users updateUserFace(String userId, String faceUrl);
+    Result updateUserFace(String userId, String faceUrl);
 
     /**
      * 修改用户密码

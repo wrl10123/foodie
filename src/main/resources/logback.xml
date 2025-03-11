@@ -24,7 +24,8 @@
         <appender-ref ref="file"/>
     </logger>
 
-    <logger name="org.springframework.web.servlet.mvc" level="DEBUG"/>
+    <!-- 改为debug可以查询出入参 -->
+    <logger name="org.springframework.web.servlet.mvc" level="INFO"/>
     <logger name="com.wrl.ccc.repo.mapper" level="DEBUG"/>
 
     <root level="info">

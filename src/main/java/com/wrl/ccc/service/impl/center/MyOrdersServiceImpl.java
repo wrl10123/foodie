@@ -42,7 +42,7 @@ public class MyOrdersServiceImpl implements MyOrdersService {
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
-    public PageDto queryMyOrders(String userId, Integer orderStatus, String keywords, Integer pageNo, Integer pageSize) {
+    public PageDto<MyOrdersVO>  queryMyOrders(String userId, Integer orderStatus, String keywords, Integer pageNo, Integer pageSize) {
         Page<Orders> page = Page.of(pageNo, pageSize);
         //扩展。根据关键字查询
         if (StringUtils.isNotBlank(keywords)) {
@@ -64,7 +64,7 @@ public class MyOrdersServiceImpl implements MyOrdersService {
      * @param orderStatus
      * @param keywords
      */
-    private PageDto queryMyOrders2(String userId, Integer orderStatus, String keywords, Page<Orders> page) {
+    private PageDto<MyOrdersVO>  queryMyOrders2(String userId, Integer orderStatus, String keywords, Page<Orders> page) {
         //根据用户id查询订单
         List<Orders> orderList = ordersRepository.lambdaQuery()
                 .eq(Orders::getUserId, userId)

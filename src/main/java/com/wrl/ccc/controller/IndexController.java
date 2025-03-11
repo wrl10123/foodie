@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.wrl.ccc.api.Result;
 import com.wrl.ccc.api.vo.CategoryVO;
 import com.wrl.ccc.api.vo.SimpleItemVO;
+import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.enums.StatusEnum;
 import com.wrl.ccc.core.utils.RedisOperator;
 import com.wrl.ccc.repo.pojo.Carousel;
@@ -34,18 +35,16 @@ public class IndexController {
     @Autowired
     private RedisOperator redisOperator;
 
-    private static final String REDIS_PRE = "index:";
-
     /**
      * 获取首页轮播图列表
      */
     @GetMapping("carousel")
     public Result carousel() {
         List<Carousel> carousels = null;
-        String carouselCache = redisOperator.get(REDIS_PRE + "carousel");
+        String carouselCache = redisOperator.get(Const.redis_index_carousel);
         if (StringUtils.isBlank(carouselCache)) {
             carousels = carouselService.queryAll(StatusEnum.YES.type);
-            redisOperator.set(REDIS_PRE + "carousel", JSONUtil.toJsonStr(carousels));
+            redisOperator.set(Const.redis_index_carousel, JSONUtil.toJsonStr(carousels));
         } else {
             carousels = JSONUtil.toList(carouselCache, Carousel.class);
         }
@@ -59,10 +58,10 @@ public class IndexController {
     @GetMapping("cats")
     public Result cats() {
         List<Category> categories = null;
-        String catsCache = redisOperator.get(REDIS_PRE + "cats");
+        String catsCache = redisOperator.get(Const.redis_index_cat);
         if (StringUtils.isBlank(catsCache)) {
             categories = categoryService.queryAllRootLevelCat();
-            redisOperator.set(REDIS_PRE + "cats", JSONUtil.toJsonStr(categories));
+            redisOperator.set(Const.redis_index_cat, JSONUtil.toJsonStr(categories));
         } else {
             categories = JSONUtil.toList(catsCache, Category.class);
         }
@@ -79,14 +78,7 @@ public class IndexController {
         if (rootCatId == null) {
             return Result.errorMsg("");
         }
-        List<CategoryVO> subCatList = null;
-        String catsCache = redisOperator.get(REDIS_PRE + "subCat:" + rootCatId);
-        if (StringUtils.isBlank(catsCache)) {
-            subCatList = categoryService.getSubCatList(rootCatId);
-            redisOperator.set(REDIS_PRE + "subCat:" + rootCatId, JSONUtil.toJsonStr(subCatList));
-        } else {
-            subCatList = JSONUtil.toList(catsCache, CategoryVO.class);
-        }
+        List<CategoryVO> subCatList = categoryService.getSubCatList(rootCatId);
         return Result.ok(subCatList);
     }
 
@@ -102,10 +94,10 @@ public class IndexController {
         }
 
         List<SimpleItemVO> sixNewItemsLazy = null;
-        String catsCache = redisOperator.get(REDIS_PRE + "sixNewItems:" + rootCatId);
+        String catsCache = redisOperator.get(Const.redis_index_items_8 + ":" + rootCatId);
         if (StringUtils.isBlank(catsCache)) {
             sixNewItemsLazy = categoryService.getSixNewItemsLazy(rootCatId);
-            redisOperator.set(REDIS_PRE + "sixNewItems:" + rootCatId, JSONUtil.toJsonStr(sixNewItemsLazy));
+            redisOperator.set(Const.redis_index_items_8 + ":" + rootCatId, JSONUtil.toJsonStr(sixNewItemsLazy));
         } else {
             sixNewItemsLazy = JSONUtil.toList(catsCache, SimpleItemVO.class);
         }

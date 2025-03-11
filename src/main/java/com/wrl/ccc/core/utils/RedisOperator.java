@@ -74,7 +74,7 @@ public class RedisOperator {
      * @param value
      */
     public void set(String key, String value) {
-        redisTemplate.opsForValue().set(key, value);
+        redisTemplate.opsForValue().set(key, value, 600, TimeUnit.SECONDS);
     }
 
     /**

@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 用户通行证
+ * 用户管理
  */
 @RestController
 @RequestMapping("passport")

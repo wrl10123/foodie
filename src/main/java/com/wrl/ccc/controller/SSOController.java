@@ -25,6 +25,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+/**
+ * 单点登录SSO
+ */
 @Slf4j
 @Controller
 public class SSOController {

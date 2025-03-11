@@ -1,4 +1,4 @@
-package com.wrl.ccc.controller.interceptor;
+package com.wrl.ccc.core.interceptor;
 
 import cn.hutool.json.JSONUtil;
 import com.wrl.ccc.api.Result;

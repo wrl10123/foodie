@@ -1,6 +1,6 @@
 //package com.wrl.ccc.config;
 //
-//import com.wrl.ccc.controller.interceptor.UserTokenInterceptor;
+//import com.wrl.ccc.core.interceptor.UserTokenInterceptor;
 //import org.springframework.boot.web.client.RestTemplateBuilder;
 //import org.springframework.context.annotation.Bean;
 //import org.springframework.context.annotation.Configuration;

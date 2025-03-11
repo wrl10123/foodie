@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 用户中心
+ */
 @RestController
 @RequestMapping("center")
 public class CenterController {
@@ -23,7 +26,6 @@ public class CenterController {
      */
     @GetMapping("userInfo")
     public Result userInfo(@RequestParam String userId) {
-        Users users = centerUserService.queryUserInfo(userId);
-        return Result.ok(users);
+        return centerUserService.queryUserInfo(userId);
     }
 }

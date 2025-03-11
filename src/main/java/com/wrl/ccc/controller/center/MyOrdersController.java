@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * 用户中心/订单管理
+ */
 @RestController
 @RequestMapping("myorders")
 public class MyOrdersController extends BaseController {
@@ -26,11 +29,11 @@ public class MyOrdersController extends BaseController {
      * @param pageSize    每页条数
      */
     @PostMapping("query")
-    public Result query(@RequestParam String userId,
-                        @RequestParam Integer orderStatus,
-                        @RequestParam String keywords,
-                        @RequestParam Integer page,
-                        @RequestParam Integer pageSize) {
+    public Result query(@RequestParam("userId") String userId,
+                        @RequestParam("orderStatus") Integer orderStatus,
+                        @RequestParam(value = "keywords", defaultValue = "") String keywords,
+                        @RequestParam("page") Integer page,
+                        @RequestParam("pageSize") Integer pageSize) {
         if (StringUtils.isBlank(userId)) {
             return Result.errorMsg(null);
         }

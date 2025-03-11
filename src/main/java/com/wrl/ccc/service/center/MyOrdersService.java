@@ -1,6 +1,7 @@
 package com.wrl.ccc.service.center;
 
 import com.wrl.ccc.api.PageDto;
+import com.wrl.ccc.api.vo.MyOrdersVO;
 import com.wrl.ccc.api.vo.OrderStatusCountsVO;
 import com.wrl.ccc.repo.pojo.Orders;
 
@@ -12,9 +13,8 @@ public interface MyOrdersService {
      * @param userId
      * @return
      */
-    PageDto queryMyOrders(String userId, Integer orderStatus,
-                          String keywords,
-                          Integer page, Integer pageSize);
+    PageDto<MyOrdersVO> queryMyOrders(String userId, Integer orderStatus,
+                                      String keywords, Integer page, Integer pageSize);
 
     /**
      * 更新订单状态： 已付款 --> 已发货

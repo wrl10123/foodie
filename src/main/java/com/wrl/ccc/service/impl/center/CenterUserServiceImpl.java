@@ -1,5 +1,6 @@
 package com.wrl.ccc.service.impl.center;
 
+import com.wrl.ccc.api.Result;
 import com.wrl.ccc.api.bo.center.CenterUserBO;
 import com.wrl.ccc.core.utils.MD5Utils;
 import com.wrl.ccc.repo.UsersRepository;
@@ -21,15 +22,18 @@ public class CenterUserServiceImpl implements CenterUserService {
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
-    public Users queryUserInfo(String userId) {
+    public Result queryUserInfo(String userId) {
         Users user = usersRepository.getById(userId);
+        if (user == null) {
+            return Result.errorMsg("未知用户");
+        }
         user.setPassword("");
-        return user;
+        return Result.ok(user);
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public Users updateUserInfo(String userId, CenterUserBO centerUserBO) {
+    public Result updateUserInfo(String userId, CenterUserBO centerUserBO) {
         Users updateUser = new Users();
         BeanUtils.copyProperties(centerUserBO, updateUser);
         updateUser.setId(userId);
@@ -42,7 +46,7 @@ public class CenterUserServiceImpl implements CenterUserService {
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public Users updateUserFace(String userId, String faceUrl) {
+    public Result updateUserFace(String userId, String faceUrl) {
         Users updateUser = new Users();
         updateUser.setId(userId);
         updateUser.setFace(faceUrl);

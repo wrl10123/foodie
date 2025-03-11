@@ -32,6 +32,9 @@ import org.springframework.web.client.RestTemplate;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * 订单管理
+ */
 @Slf4j
 @RestController
 @RequestMapping("orders")
