@@ -105,7 +105,7 @@ public class ItemServiceImpl implements ItemService {
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
-    public PageDto<ItemCommentVO> queryPagedComments(String itemId, Integer level, int pageNo, int pageSize) {
+    public PageDto<ItemCommentVO> queryPagedComments(String itemId, String level, int pageNo, int pageSize) {
         Page<Items> page = Page.of(pageNo, pageSize);
         Page<ItemCommentVO> pageData = itemsMapper.queryItemComments(itemId, level, page);
 

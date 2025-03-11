@@ -2,6 +2,7 @@ package com.wrl.ccc.service;
 
 import com.wrl.ccc.api.PageDto;
 import com.wrl.ccc.api.vo.CommentLevelCountsVO;
+import com.wrl.ccc.api.vo.ItemCommentVO;
 import com.wrl.ccc.api.vo.ShopcartVO;
 import com.wrl.ccc.repo.pojo.Items;
 import com.wrl.ccc.repo.pojo.ItemsImg;
@@ -60,7 +61,7 @@ public interface ItemService {
      * @param pageSize 每页显示的条数
      * @return
      */
-    PageDto queryPagedComments(String itemId, Integer level, int page, int pageSize);
+    PageDto<ItemCommentVO> queryPagedComments(String itemId, String level, int page, int pageSize);
 
     /**
      * @param keywords 搜索的关键字

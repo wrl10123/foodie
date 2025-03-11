@@ -3,6 +3,7 @@ package com.wrl.ccc.controller;
 import cn.hutool.json.JSONUtil;
 import com.wrl.ccc.api.Result;
 import com.wrl.ccc.api.bo.ShopcartBO;
+import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.utils.RedisOperator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -38,12 +39,11 @@ public class ShopCartController extends BaseController {
     @PostMapping("add")
     public Result carousel(@RequestParam String userId,
                            @RequestBody ShopcartBO shopcartBO) {
-        log.info("{}", shopcartBO);
         if (StringUtils.isBlank(userId)) {
             return Result.errorMsg("");
         }
 
-        String shopcartListCache = redisOperator.get(FOODIE_SHOPCART + ":" + userId);
+        String shopcartListCache = redisOperator.get(Const.redis_shopcart + ":" + userId);
         List<ShopcartBO> shopcartBOList = null;
         if (StringUtils.isNoneBlank(shopcartListCache)) {
             shopcartBOList = JSONUtil.toList(shopcartListCache, ShopcartBO.class);
@@ -63,7 +63,7 @@ public class ShopCartController extends BaseController {
             shopcartBOList = new ArrayList<>();
             shopcartBOList.add(shopcartBO);
         }
-        redisOperator.set(FOODIE_SHOPCART + ":" + userId, JSONUtil.toJsonStr(shopcartBOList));
+        redisOperator.set(Const.redis_shopcart + ":" + userId, JSONUtil.toJsonStr(shopcartBOList));
         return Result.ok();
     }
 
@@ -81,14 +81,14 @@ public class ShopCartController extends BaseController {
             return Result.errorMsg("");
         }
 
-        String shopcartListCache = redisOperator.get(FOODIE_SHOPCART + ":" + userId);
+        String shopcartListCache = redisOperator.get(Const.redis_shopcart + ":" + userId);
         List<ShopcartBO> shopcartBOList = null;
         if (StringUtils.isNoneBlank(shopcartListCache)) {
             shopcartBOList = JSONUtil.toList(shopcartListCache, ShopcartBO.class);
             shopcartBOList = shopcartBOList.stream()
                     .filter(e -> !e.getSpecId().equals(itemSpecId))
                     .collect(Collectors.toList());
-            redisOperator.set(FOODIE_SHOPCART + ":" + userId, JSONUtil.toJsonStr(shopcartBOList));
+            redisOperator.set(Const.redis_shopcart + ":" + userId, JSONUtil.toJsonStr(shopcartBOList));
         }
 
         return Result.ok();

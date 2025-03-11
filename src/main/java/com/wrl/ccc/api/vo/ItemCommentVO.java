@@ -10,6 +10,9 @@ import java.util.Date;
 @Data
 public class ItemCommentVO {
 
+    /**
+     * 评价等级 1：好评 2：中评 3：差评
+     */
     private Integer commentLevel;
     private String content;
     private String specName;

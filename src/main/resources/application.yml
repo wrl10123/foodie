@@ -17,6 +17,3 @@ spring:
       host: ${redis_host}
       password: ${redis_pwd}
 
-logging:
-  level:
-    com.wrl.ccc.repo.mapper: debug

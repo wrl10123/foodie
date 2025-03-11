@@ -3,6 +3,7 @@ package com.wrl.ccc.controller;
 import com.wrl.ccc.api.PageDto;
 import com.wrl.ccc.api.Result;
 import com.wrl.ccc.api.vo.CommentLevelCountsVO;
+import com.wrl.ccc.api.vo.ItemCommentVO;
 import com.wrl.ccc.api.vo.ItemInfoVO;
 import com.wrl.ccc.api.vo.ShopcartVO;
 import com.wrl.ccc.repo.pojo.Items;
@@ -50,9 +51,11 @@ public class ItemController extends BaseController {
         return Result.ok(itemInfoVO);
     }
 
+    /**
+     * 查询商品评价等级
+     */
     @GetMapping("commentLevel")
-    public Result commentLevel(
-            @RequestParam String itemId) {
+    public Result commentLevel(@RequestParam String itemId) {
         if (StringUtils.isBlank(itemId)) {
             return Result.errorMsg("");
         }
@@ -60,16 +63,18 @@ public class ItemController extends BaseController {
         return Result.ok(vo);
     }
 
+    /**
+     * 查询商品评价
+     */
     @GetMapping("comments")
-    public Result commentLevel(
-            @RequestParam String itemId,
-            @RequestParam Integer level,
-            @RequestParam Integer page,
-            @RequestParam Integer pageSize) {
+    public Result commentLevel(@RequestParam String itemId,
+                               @RequestParam String level,
+                               @RequestParam Integer page,
+                               @RequestParam Integer pageSize) {
         if (StringUtils.isBlank(itemId)) {
             return Result.errorMsg("");
         }
-        PageDto result = itemService.queryPagedComments(itemId, level, page, pageSize);
+        PageDto<ItemCommentVO> result = itemService.queryPagedComments(itemId, level, page, pageSize);
         return Result.ok(result);
     }
 

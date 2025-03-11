@@ -6,6 +6,7 @@ import com.wrl.ccc.api.bo.ShopcartBO;
 import com.wrl.ccc.api.bo.SubmitOrderBO;
 import com.wrl.ccc.api.vo.MerchantOrderVO;
 import com.wrl.ccc.api.vo.OrderVO;
+import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.enums.OrderStatusEnum;
 import com.wrl.ccc.core.enums.PayMethodEnum;
 import com.wrl.ccc.core.utils.CookieUtils;
@@ -52,7 +53,6 @@ public class OrdersController extends BaseController {
 //    @Autowired
 //    private RedissonClient redissonClient;
 
-    private static final String ORDER_TOKEN = "ORDER_TOKEN:";
 
     /**
      * 获取订单token
@@ -60,7 +60,7 @@ public class OrdersController extends BaseController {
     @PostMapping("getOrderToken")
     public Result getOrderToken(HttpSession session) {
         String token = UUID.randomUUID().toString();
-        redisOperator.set(ORDER_TOKEN + session.getId(), token, 60 * 10);
+        redisOperator.set(Const.redis_order_token + session.getId(), token, 60 * 10);
         return Result.ok(token);
     }
 
@@ -74,17 +74,17 @@ public class OrdersController extends BaseController {
         log.info("创建订单. req={}", submitOrderBO);
 
         //校验token
-        Result checkOrderTokenResult = checkOrderToken(submitOrderBO, request);
-        if (!checkOrderTokenResult.isOK()) {
-            return checkOrderTokenResult;
-        }
+//        Result checkOrderTokenResult = checkOrderToken(submitOrderBO, request);
+//        if (!checkOrderTokenResult.isOK()) {
+//            return checkOrderTokenResult;
+//        }
 
         if (!submitOrderBO.getPayMethod().equals(PayMethodEnum.WEIXIN.type)
                 && !submitOrderBO.getPayMethod().equals(PayMethodEnum.ALIPAY.type)) {
             return Result.errorMsg("支付方式不支持");
         }
         String userId = submitOrderBO.getUserId();
-        String shopcartListCache = redisOperator.get(FOODIE_SHOPCART + ":" + userId);
+        String shopcartListCache = redisOperator.get(Const.redis_shopcart + ":" + userId);
         if (StringUtils.isBlank(shopcartListCache)) {
             return Result.errorMsg("购物车数据异常");
         }
@@ -97,8 +97,8 @@ public class OrdersController extends BaseController {
         log.info("【创建订单】");
         //2. 移除购物车中已结算的商品
         shopcartList.removeAll(order.getToBeRemoveShopcartList());
-        redisOperator.set(FOODIE_SHOPCART + ":" + userId, JSONUtil.toJsonStr(shopcartList));
-        CookieUtils.setCookie(request, response, FOODIE_SHOPCART, JSONUtil.toJsonStr(shopcartList), true);
+        redisOperator.set(Const.redis_shopcart + ":" + userId, JSONUtil.toJsonStr(shopcartList));
+        CookieUtils.setCookie(request, response, Const.redis_shopcart, JSONUtil.toJsonStr(shopcartList), true);
 
         //3. 向支付中心发送当前订单，用于保存支付中心订单数据
         MerchantOrderVO merchantOrderVO = order.getMerchantOrderVO();
@@ -128,7 +128,7 @@ public class OrdersController extends BaseController {
 //        RLock lock = redissonClient.getLock(lockKey);
 //        lock.lock(5, TimeUnit.SECONDS);
 //        try {
-        String orderTokenKey = ORDER_TOKEN + request.getSession().getId();
+        String orderTokenKey = Const.redis_order_token + request.getSession().getId();
         String orderToken = redisOperator.get(orderTokenKey);
         if (StringUtils.isEmpty(orderToken)) {
             return Result.errorMsg("orderToken不存在");

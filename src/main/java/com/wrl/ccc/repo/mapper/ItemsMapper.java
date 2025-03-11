@@ -26,7 +26,7 @@ public interface ItemsMapper extends BaseMapper<Items> {
             "  </if>" +
             "</script>")
     Page<ItemCommentVO> queryItemComments(@Param("itemId") String itemId,
-                                          @Param("level") Integer level,
+                                          @Param("level") String level,
                                           @Param("page") Page<Items> page);
 
     @Select("<script>" +

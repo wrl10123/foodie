@@ -27,4 +27,8 @@ public class Const {
     //一级分类下的8个商品
     public static String redis_index_items_8 = project_name + ":index:Items8";
 
+    //购物车
+    public static final String redis_shopcart = project_name + ":shopcart";
+    //订单
+    public static String redis_order_token = project_name + ":order_token:";
 }

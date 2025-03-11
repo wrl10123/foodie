@@ -54,9 +54,9 @@ public class OrderServiceImpl implements OrderService {
 
         //1.循环根据itemSpecIds保存订单中的商品信息
         String[] itemSplitIdArr = submitOrderBO.getItemSpecIds().split(",");
-        Integer totalAmount = 0;    //原价
-        Integer realPayAmount = 0;  //优惠后的实际支付累计
-        Integer postAmount = 0;     //邮费
+        int totalAmount = 0;    //原价
+        int realPayAmount = 0;  //优惠后的实际支付累计
+        int postAmount = 0;     //邮费
         List<ShopcartBO> toBeRemoveShopcartList = new ArrayList<>();
         for (String itemSplitId : itemSplitIdArr) {
             //1.1 根据规格id，查询规格的价格详情，获取价格
@@ -65,7 +65,7 @@ public class OrderServiceImpl implements OrderService {
             //从缓存中拿到的购物车列表
             ShopcartBO shopcartBO = shopcartList.stream()
                     .filter(e -> e.getSpecId().equals(itemSplitId))
-                    .collect(Collectors.toList())
+                    .toList()
                     .get(0);
             int buyCounts = shopcartBO.getBuyCounts();
             toBeRemoveShopcartList.add(shopcartBO);

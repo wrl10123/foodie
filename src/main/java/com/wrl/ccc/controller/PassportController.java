@@ -5,6 +5,7 @@ import com.wrl.ccc.api.Result;
 import com.wrl.ccc.api.bo.ShopcartBO;
 import com.wrl.ccc.api.bo.UserBO;
 import com.wrl.ccc.api.vo.UsersVO;
+import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.utils.CookieUtils;
 import com.wrl.ccc.core.utils.MD5Utils;
 import com.wrl.ccc.core.utils.RedisOperator;
@@ -138,9 +139,9 @@ public class PassportController extends BaseController {
             最后要保持redis和cookie的购物车数据一致
          */
         //从redis里面拿购物车数据
-        String shopCartRedis = redisOperator.get(FOODIE_SHOPCART + ":" + userId);
+        String shopCartRedis = redisOperator.get(Const.redis_shopcart + ":" + userId);
         //从cookie里面拿购物车数据
-        String shopCartCookie = CookieUtils.getCookieValue(request, FOODIE_SHOPCART, true);
+        String shopCartCookie = CookieUtils.getCookieValue(request, Const.redis_shopcart, true);
         if (StringUtils.isNotBlank(shopCartRedis)) {
             if (StringUtils.isNotBlank(shopCartCookie)) {
                 //合并。有商品冲突，cookie覆盖redis
@@ -154,14 +155,14 @@ public class PassportController extends BaseController {
                     }
                 }
                 String newShopCartData = JSONUtil.toJsonStr(shopCartListCookie);
-                CookieUtils.setCookie(request, response, FOODIE_SHOPCART, newShopCartData, true);
-                redisOperator.set(FOODIE_SHOPCART + ":" + userId, newShopCartData);
+                CookieUtils.setCookie(request, response, Const.redis_shopcart, newShopCartData, true);
+                redisOperator.set(Const.redis_shopcart + ":" + userId, newShopCartData);
             } else {
-                CookieUtils.setCookie(request, response, FOODIE_SHOPCART, shopCartRedis, true);
+                CookieUtils.setCookie(request, response, Const.redis_shopcart, shopCartRedis, true);
             }
         } else {
             if (StringUtils.isNotBlank(shopCartCookie)) {
-                redisOperator.set(FOODIE_SHOPCART + ":" + userId, shopCartCookie);
+                redisOperator.set(Const.redis_shopcart + ":" + userId, shopCartCookie);
             }
         }
     }
@@ -178,7 +179,7 @@ public class PassportController extends BaseController {
         //设置cookie
         CookieUtils.deleteCookie(request, response, "user");
         // 用户退出登录，清除购物车
-        CookieUtils.deleteCookie(request, response, FOODIE_SHOPCART);
+        CookieUtils.deleteCookie(request, response, Const.redis_shopcart);
 
         redisOperator.del(REDIS_USER_TOKEN + ":" + userId);
 

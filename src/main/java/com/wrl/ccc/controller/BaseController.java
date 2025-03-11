@@ -18,7 +18,7 @@ import java.util.UUID;
 
 public class BaseController {
 
-    public static final String FOODIE_SHOPCART = "shopcart";
+
     public static final String ERROR_IMG_FILE = "图片格式不正确";
 
     public static final int COMMENT_PAGE_SIZE = 10;
