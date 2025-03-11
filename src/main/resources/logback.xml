@@ -20,12 +20,12 @@
     </appender>
 
     <!-- 2. 启用拦截规则 -->
-    <logger name="com.imooc" level="INFO" additivity="true">
+    <logger name="com.wrl.ccc" level="INFO" additivity="true">
         <appender-ref ref="file"/>
     </logger>
 
     <logger name="org.springframework.web.servlet.mvc" level="DEBUG"/>
-    <logger name="com.imooc.repo.mapper" level="DEBUG"/>
+    <logger name="com.wrl.ccc.repo.mapper" level="DEBUG"/>
 
     <root level="info">
         <appender-ref ref="stdout"/>
