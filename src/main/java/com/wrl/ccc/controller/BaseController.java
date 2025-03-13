@@ -26,12 +26,7 @@ public class BaseController {
 
     public static final String REDIS_USER_TOKEN = "REDIS_USER_TOKEN";
 
-    //支付中心的调用地址
-    public static final String paymentUrl = "http://payment.t.mukewang.com/foodie-payment/payment/createMerchantOrder";
 
-    //微信支付成功 -> 支付中心 -> 天天吃货
-    //回调通知的url（需要外网能够访问得到..............）
-    public static final String payReturnUrl = "http://api.z.alone-annie.com:8088/foodie-dev-api/orders/notifyMerchantOrderPaid";
 
     @Autowired
     public MyOrdersService myOrdersService;
@@ -70,10 +65,6 @@ public class BaseController {
         return errorMap;
     }
 
-    /**
-     * @param userResult
-     * @return
-     */
     public UsersVO setTokenUser(Users userResult) {
         //存入redis
         String uuid = UUID.randomUUID().toString().trim();

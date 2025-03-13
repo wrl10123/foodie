@@ -43,7 +43,7 @@ public interface AddressService {
      * @param userId
      * @param addressId
      */
-    void setDefalut(String userId, String addressId);
+    void setDefault(String userId, String addressId);
 
 
     UserAddress queryUserAddress(String userId, String addressId);

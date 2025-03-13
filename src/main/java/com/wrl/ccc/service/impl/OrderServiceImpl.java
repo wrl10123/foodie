@@ -3,12 +3,16 @@ package com.wrl.ccc.service.impl;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.json.JSONUtil;
 import com.wrl.ccc.api.bo.ShopcartBO;
 import com.wrl.ccc.api.bo.SubmitOrderBO;
 import com.wrl.ccc.api.vo.MerchantOrderVO;
 import com.wrl.ccc.api.vo.OrderVO;
+import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.enums.OrderStatusEnum;
 import com.wrl.ccc.core.enums.StatusEnum;
+import com.wrl.ccc.core.utils.CookieUtils;
+import com.wrl.ccc.core.utils.RedisOperator;
 import com.wrl.ccc.repo.OrderItemsRepository;
 import com.wrl.ccc.repo.OrderStatusRepository;
 import com.wrl.ccc.repo.OrdersRepository;
@@ -22,15 +26,19 @@ import com.wrl.ccc.service.AddressService;
 import com.wrl.ccc.service.ItemService;
 import com.wrl.ccc.service.OrderService;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class OrderServiceImpl implements OrderService {
@@ -42,35 +50,32 @@ public class OrderServiceImpl implements OrderService {
     private final AddressService addressService;
     private final ItemService itemService;
 
+    private final RedisOperator redisOperator;
+
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public OrderVO createOrder(SubmitOrderBO submitOrderBO, List<ShopcartBO> shopcartList) {
-        String userId = submitOrderBO.getUserId();
-        //获取用户地址详细信息
-        UserAddress address = addressService.queryUserAddress(
-                userId, submitOrderBO.getAddressId());
+    public String createOrder(SubmitOrderBO req, List<ShopcartBO> shopcartList) {
         //创建一个订单id
         String orderId = IdUtil.getSnowflakeNextIdStr();
+        //购物车商品
+        Map<String, ShopcartBO> shopcartMap = shopcartList.stream().collect(Collectors.toMap(ShopcartBO::getSpecId, Function.identity()));
 
-        //1.循环根据itemSpecIds保存订单中的商品信息
-        String[] itemSplitIdArr = submitOrderBO.getItemSpecIds().split(",");
+        //1.保存订单中的商品信息
         int totalAmount = 0;    //原价
         int realPayAmount = 0;  //优惠后的实际支付累计
         int postAmount = 0;     //邮费
-        List<ShopcartBO> toBeRemoveShopcartList = new ArrayList<>();
-        for (String itemSplitId : itemSplitIdArr) {
-            //1.1 根据规格id，查询规格的价格详情，获取价格
+        List<String> itemSplitIds = Arrays.stream(req.getItemSpecIds().split(",")).toList();
+        for (String itemSplitId : itemSplitIds) {
+            //1.1 查询规格的价格详情，获取价格
             ItemsSpec itemsSpec = itemService.queryItemsBySpecId(itemSplitId);
 
-            //从缓存中拿到的购物车列表
-            ShopcartBO shopcartBO = shopcartList.stream()
-                    .filter(e -> e.getSpecId().equals(itemSplitId))
-                    .toList()
-                    .get(0);
+            //从购物车中获取商品
+            ShopcartBO shopcartBO = shopcartMap.get(itemSplitId);
             int buyCounts = shopcartBO.getBuyCounts();
-            toBeRemoveShopcartList.add(shopcartBO);
 
+            //总价
             totalAmount += itemsSpec.getPriceNormal() * buyCounts;
+            //实际支付价格
             realPayAmount += itemsSpec.getPriceDiscount() * buyCounts;
 
             //1.2 获取商品信息、商品图片
@@ -85,7 +90,7 @@ public class OrderServiceImpl implements OrderService {
             orderItem.setItemId(itemId);
             orderItem.setItemName(item.getItemName());
             orderItem.setItemImg(imgUrl);
-            orderItem.setBuyCounts(Integer.valueOf(buyCounts));
+            orderItem.setBuyCounts(buyCounts);
             orderItem.setItemSpecId(itemSplitId);
             orderItem.setItemSpecName(itemsSpec.getName());
             orderItem.setPrice(itemsSpec.getPriceDiscount());
@@ -93,21 +98,23 @@ public class OrderServiceImpl implements OrderService {
 
             //1.4 在用户提交订单以后，要扣除相应库存
             itemService.decreaseItemSpecStock(itemSplitId, buyCounts);
-
         }
+
+        String userId = req.getUserId();
+        UserAddress address = addressService.queryUserAddress(userId, req.getAddressId());
+
         //2.保存订单
         Orders newOrder = new Orders();
         newOrder.setId(orderId);
         newOrder.setUserId(userId);
         newOrder.setReceiverName(address.getReceiver());
         newOrder.setReceiverMobile(address.getMobile());
-        newOrder.setReceiverAddress(address.getProvince()
-                + address.getCity() + address.getDistrict() + address.getDetail());
+        newOrder.setReceiverAddress(address.getProvince() + address.getCity() + address.getDistrict() + address.getDetail());
         newOrder.setTotalAmount(totalAmount);
         newOrder.setRealPayAmount(realPayAmount);
         newOrder.setPostAmount(postAmount);
-        newOrder.setPayMethod(submitOrderBO.getPayMethod());
-        newOrder.setLeftMsg(submitOrderBO.getLeftMsg());
+        newOrder.setPayMethod(req.getPayMethod());
+        newOrder.setLeftMsg(req.getLeftMsg());
         newOrder.setIsComment(StatusEnum.NO.type);
         newOrder.setIsDelete(StatusEnum.NO.type);
         newOrder.setCreatedTime(new Date());
@@ -122,17 +129,32 @@ public class OrderServiceImpl implements OrderService {
         orderStatusRepository.save(orderStatus);
 
         //4.构建商户订单，用于传给支付中心
-        MerchantOrderVO merchantOrderVO = new MerchantOrderVO();
-        merchantOrderVO.setMerchantOrderId(orderId);
-        merchantOrderVO.setMerchantUserId(userId);
-        merchantOrderVO.setAmount(realPayAmount + postAmount);
-        merchantOrderVO.setPayMethod(submitOrderBO.getPayMethod());
+
 
         //5.构建自定义订单vo
+//        OrderVO orderVO = new OrderVO();
+//        orderVO.setOrderId(orderId);
+//        orderVO.setMerchantOrderVO(merchantOrderVO);
+//        orderVO.setToBeRemoveShopcartList(        //已勾选的购物车商品
+//                shopcartList.stream()
+//                        .filter(e -> itemSplitIds.contains(req.getItemSpecIds()))
+//                        .toList());
+        return orderId;
+    }
+
+    @Override
+    public OrderVO getOrderInfo(String orderId) {
+        Orders orders = ordersRepository.getById(orderId);
+
+        MerchantOrderVO merchantOrderVO = new MerchantOrderVO();
+        merchantOrderVO.setMerchantOrderId(orderId);
+        merchantOrderVO.setMerchantUserId(orders.getUserId());
+        //实际支付金额+邮费
+        merchantOrderVO.setAmount(orders.getRealPayAmount() + orders.getPostAmount());
+        merchantOrderVO.setPayMethod(orders.getPayMethod());
+
         OrderVO orderVO = new OrderVO();
-        orderVO.setOrderId(orderId);
         orderVO.setMerchantOrderVO(merchantOrderVO);
-        orderVO.setToBeRemoveShopcartList(toBeRemoveShopcartList);
         return orderVO;
     }
 

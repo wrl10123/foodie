@@ -12,7 +12,6 @@ import com.wrl.ccc.repo.mapper.CustomCategoryMapper;
 import com.wrl.ccc.repo.pojo.Category;
 import com.wrl.ccc.service.CategoryService;
 import lombok.AllArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,22 +35,26 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public List<Category> queryAllRootLevelCat() {
-        return categoryRepository.lambdaQuery()
-                .eq(Category::getType, 1)
-                .list();
+        List<Category> categories = redisOperator.getList(Const.redis_index_cat, Category.class);
+
+        if (CollectionUtil.isEmpty(categories)) {
+            categories = categoryRepository.lambdaQuery()
+                    .eq(Category::getType, 1)
+                    .list();
+            redisOperator.set(Const.redis_index_cat, JSONUtil.toJsonStr(categories));
+        }
+
+        return categories;
     }
 
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public List<CategoryVO> getSubCatList(Integer rootCatId) {
-        //组装
-        List<CategoryVO> subCatList = null;
-        String catsCache = redisOperator.get(Const.redis_index_sub_cat + ":" + rootCatId);
-        if (StringUtils.isBlank(catsCache)) {
+        List<CategoryVO> subCatList = redisOperator.getList(Const.redis_index_sub_cat + ":" + rootCatId, CategoryVO.class);
+
+        if (CollectionUtil.isEmpty(subCatList)) {
             subCatList = queryDbCategory(rootCatId);
             redisOperator.set(Const.redis_index_sub_cat + ":" + rootCatId, JSONUtil.toJsonStr(subCatList));
-        } else {
-            subCatList = JSONUtil.toList(catsCache, CategoryVO.class);
         }
         return subCatList;
     }
@@ -96,6 +99,13 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional(propagation = Propagation.SUPPORTS)
     @Override
     public List<SimpleItemVO> getSixNewItemsLazy(Integer rootCatId) {
-        return categoryMapperCustom.getSixNewItemsLazy(rootCatId);
+        List<SimpleItemVO> catsCache = redisOperator.getList(Const.redis_index_items_8 + ":" + rootCatId, SimpleItemVO.class);
+
+        if (CollectionUtil.isEmpty(catsCache)) {
+            catsCache = categoryMapperCustom.getSixNewItemsLazy(rootCatId);
+            redisOperator.set(Const.redis_index_items_8 + ":" + rootCatId, JSONUtil.toJsonStr(catsCache));
+        }
+
+        return catsCache;
     }
 }

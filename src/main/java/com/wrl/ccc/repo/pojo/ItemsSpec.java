@@ -5,8 +5,14 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.util.Date;
 
+/**
+ * 商品规格
+ * <p>
+ * 每一件商品都有不同的规格，不同的规格又有不同的价格和优惠力度
+ */
 @Data
 public class ItemsSpec {
+
     /**
      * 商品规格id
      */

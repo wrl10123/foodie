@@ -1,17 +1,13 @@
 package com.wrl.ccc.controller;
 
-import cn.hutool.json.JSONUtil;
 import com.wrl.ccc.api.Result;
 import com.wrl.ccc.api.vo.CategoryVO;
 import com.wrl.ccc.api.vo.SimpleItemVO;
-import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.enums.StatusEnum;
-import com.wrl.ccc.core.utils.RedisOperator;
 import com.wrl.ccc.repo.pojo.Carousel;
 import com.wrl.ccc.repo.pojo.Category;
 import com.wrl.ccc.service.CarouselService;
 import com.wrl.ccc.service.CategoryService;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,24 +28,13 @@ public class IndexController {
     @Autowired
     private CategoryService categoryService;
 
-    @Autowired
-    private RedisOperator redisOperator;
-
     /**
      * 获取首页轮播图列表
      */
     @GetMapping("carousel")
     public Result carousel() {
-        List<Carousel> carousels = null;
-        String carouselCache = redisOperator.get(Const.redis_index_carousel);
-        if (StringUtils.isBlank(carouselCache)) {
-            carousels = carouselService.queryAll(StatusEnum.YES.type);
-            redisOperator.set(Const.redis_index_carousel, JSONUtil.toJsonStr(carousels));
-        } else {
-            carousels = JSONUtil.toList(carouselCache, Carousel.class);
-        }
+        List<Carousel> carousels = carouselService.queryAll(StatusEnum.YES.type);
         return Result.ok(carousels);
-
     }
 
     /**
@@ -57,14 +42,7 @@ public class IndexController {
      */
     @GetMapping("cats")
     public Result cats() {
-        List<Category> categories = null;
-        String catsCache = redisOperator.get(Const.redis_index_cat);
-        if (StringUtils.isBlank(catsCache)) {
-            categories = categoryService.queryAllRootLevelCat();
-            redisOperator.set(Const.redis_index_cat, JSONUtil.toJsonStr(categories));
-        } else {
-            categories = JSONUtil.toList(catsCache, Category.class);
-        }
+        List<Category> categories = categoryService.queryAllRootLevelCat();
         return Result.ok(categories);
     }
 
@@ -93,14 +71,7 @@ public class IndexController {
             return Result.errorMsg("");
         }
 
-        List<SimpleItemVO> sixNewItemsLazy = null;
-        String catsCache = redisOperator.get(Const.redis_index_items_8 + ":" + rootCatId);
-        if (StringUtils.isBlank(catsCache)) {
-            sixNewItemsLazy = categoryService.getSixNewItemsLazy(rootCatId);
-            redisOperator.set(Const.redis_index_items_8 + ":" + rootCatId, JSONUtil.toJsonStr(sixNewItemsLazy));
-        } else {
-            sixNewItemsLazy = JSONUtil.toList(catsCache, SimpleItemVO.class);
-        }
+        List<SimpleItemVO> sixNewItemsLazy = categoryService.getSixNewItemsLazy(rootCatId);
         return Result.ok(sixNewItemsLazy);
     }
 

@@ -41,24 +41,16 @@ public class AddressController {
      */
     @PostMapping("add")
     public Result add(@RequestBody UserAddressBO userAddressBO) {
-        Result result = checkAddressBo(userAddressBO);
-        if (result.getStatus() != 200) {
-            return result;
+        if (userAddressBO.getReceiver().length() > 16) {
+            return Result.errorMsg("收货人姓名不能太长");
+        }
+        if (userAddressBO.getMobile().length() != 11 || checkEmailIsOk(userAddressBO.getMobile())) {
+            return Result.errorMsg("手机号格式不正确");
         }
         addressService.addUserAddress(userAddressBO);
         return Result.ok();
     }
 
-    private Result checkAddressBo(UserAddressBO userAddressBO) {
-        if (userAddressBO.getReceiver().length() > 16) {
-            return Result.ok("收货人姓名不能太长");
-        }
-        if (userAddressBO.getMobile().length() != 11
-                || checkEmailIsOk(userAddressBO.getMobile())) {
-            return Result.ok("手机号格式不正确");
-        }
-        return Result.ok();
-    }
 
     public static boolean checkEmailIsOk(String email) {
         boolean isMatch = true;
@@ -73,12 +65,14 @@ public class AddressController {
      */
     @PostMapping("update")
     public Result update(@RequestBody UserAddressBO userAddressBO) {
-        Result result = checkAddressBo(userAddressBO);
         if (StringUtils.isBlank(userAddressBO.getAddressId())) {
             return Result.errorMsg("地址id不可为空");
         }
-        if (result.getStatus() != 200) {
-            return result;
+        if (userAddressBO.getReceiver().length() > 16) {
+            return Result.errorMsg("收货人姓名不能太长");
+        }
+        if (userAddressBO.getMobile().length() != 11 || checkEmailIsOk(userAddressBO.getMobile())) {
+            return Result.errorMsg("手机号格式不正确");
         }
         addressService.updateUserAddress(userAddressBO);
         return Result.ok();
@@ -109,14 +103,14 @@ public class AddressController {
      * @param addressId 收获地址id
      * @return
      */
-    @PostMapping("setDefalut")
-    public Result setDefalut(@RequestParam String userId,
+    @PostMapping("setDefault")
+    public Result setDefault(@RequestParam String userId,
                              @RequestParam String addressId) {
         if (StringUtils.isBlank(userId)
                 || StringUtils.isBlank(addressId)) {
             return Result.errorMsg("");
         }
-        addressService.setDefalut(userId, addressId);
+        addressService.setDefault(userId, addressId);
         return Result.ok();
     }
 

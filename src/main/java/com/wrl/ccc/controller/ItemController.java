@@ -5,11 +5,8 @@ import com.wrl.ccc.api.Result;
 import com.wrl.ccc.api.vo.CommentLevelCountsVO;
 import com.wrl.ccc.api.vo.ItemCommentVO;
 import com.wrl.ccc.api.vo.ItemInfoVO;
+import com.wrl.ccc.api.vo.SearchItemsVO;
 import com.wrl.ccc.api.vo.ShopcartVO;
-import com.wrl.ccc.repo.pojo.Items;
-import com.wrl.ccc.repo.pojo.ItemsImg;
-import com.wrl.ccc.repo.pojo.ItemsParam;
-import com.wrl.ccc.repo.pojo.ItemsSpec;
 import com.wrl.ccc.service.ItemService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,23 +28,15 @@ public class ItemController extends BaseController {
     @Autowired
     private ItemService itemService;
 
+    /**
+     * 查看商品详情
+     */
     @GetMapping("info/{itemId}")
-    public Result carousel(
-            @PathVariable String itemId) {
+    public Result carousel(@PathVariable String itemId) {
         if (StringUtils.isBlank(itemId)) {
             return Result.errorMsg("");
         }
-        Items item = itemService.queryItemById(itemId);
-        List<ItemsImg> itemsImgs = itemService.queryItemImgList(itemId);
-        List<ItemsSpec> itemsSpecs = itemService.queryItemSpecList(itemId);
-        ItemsParam itemsParam = itemService.queryItemParam(itemId);
-
-        ItemInfoVO itemInfoVO = new ItemInfoVO();
-        itemInfoVO.setItem(item);
-        itemInfoVO.setItemImgList(itemsImgs);
-        itemInfoVO.setItemSpecList(itemsSpecs);
-        itemInfoVO.setItemParams(itemsParam);
-
+        ItemInfoVO itemInfoVO = itemService.queryItemInfo(itemId);
         return Result.ok(itemInfoVO);
     }
 
@@ -82,15 +71,14 @@ public class ItemController extends BaseController {
      * 搜索商品列表
      */
     @GetMapping("search")
-    public Result search(
-            @RequestParam String keywords,
-            @RequestParam String sort,
-            @RequestParam Integer page,
-            @RequestParam Integer pageSize) {
+    public Result search(@RequestParam String keywords,
+                         @RequestParam String sort,
+                         @RequestParam Integer page,
+                         @RequestParam Integer pageSize) {
         if (StringUtils.isBlank(keywords)) {
-            return Result.errorMsg("");
+            return Result.errorMsg("搜索内容不能为空");
         }
-        PageDto result = itemService.searchItems(keywords, sort, page, pageSize);
+        PageDto<SearchItemsVO> result = itemService.searchItems(keywords, sort, page, pageSize);
         return Result.ok(result);
     }
 
@@ -103,15 +91,14 @@ public class ItemController extends BaseController {
      * @param pageSize 每页条数
      */
     @GetMapping("catItems")
-    public Result catItems(
-            @RequestParam Integer catId,
-            @RequestParam String sort,
-            @RequestParam Integer page,
-            @RequestParam Integer pageSize) {
+    public Result catItems(@RequestParam Integer catId,
+                           @RequestParam String sort,
+                           @RequestParam Integer page,
+                           @RequestParam Integer pageSize) {
         if (catId == null) {
             return Result.errorMsg("");
         }
-        PageDto result = itemService.searchItemsByCat(catId, sort, page, pageSize);
+        PageDto<SearchItemsVO> result = itemService.searchItemsByCat(catId, sort, page, pageSize);
         return Result.ok(result);
     }
 

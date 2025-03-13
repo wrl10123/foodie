@@ -1,4 +1,4 @@
-package com.wrl.ccc.controller;
+package com.wrl.ccc.controller.es;
 
 import com.wrl.ccc.api.Result;
 import lombok.extern.slf4j.Slf4j;
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @RequestMapping("items")
-public class ItemsController {
+public class EsItemsController {
 
 //    @Autowired
 //    private EsService esService;

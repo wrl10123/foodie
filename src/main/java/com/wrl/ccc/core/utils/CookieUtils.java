@@ -15,10 +15,6 @@ public final class CookieUtils {
 
     final static Logger logger = LoggerFactory.getLogger(CookieUtils.class);
 
-    public static String getCookieValue(HttpServletRequest request, String cookieName) {
-        return getCookieValue(request, cookieName, false);
-    }
-
     public static String getCookieValue(HttpServletRequest request, String cookieName, boolean isDecoder) {
         Cookie[] cookieList = request.getCookies();
         if (cookieList == null || cookieName == null) {
@@ -42,119 +38,25 @@ public final class CookieUtils {
         return retValue;
     }
 
-    public static String getCookieValue(HttpServletRequest request, String cookieName, String encodeString) {
-        Cookie[] cookieList = request.getCookies();
-        if (cookieList == null || cookieName == null) {
-            return null;
-        }
-        String retValue = null;
-        try {
-            for (int i = 0; i < cookieList.length; i++) {
-                if (cookieList[i].getName().equals(cookieName)) {
-                    retValue = URLDecoder.decode(cookieList[i].getValue(), encodeString);
-                    break;
-                }
-            }
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-        }
-        return retValue;
-    }
 
     /**
-     * @param request
-     * @param response
-     * @param cookieName
-     * @param cookieValue
-     * @Description: 设置Cookie的值 不设置生效时间默认浏览器关闭即失效,也不编码
-     */
-    public static void setCookie(HttpServletRequest request, HttpServletResponse response, String cookieName,
-                                 String cookieValue) {
-        setCookie(request, response, cookieName, cookieValue, -1);
-    }
-
-    /**
-     * @param request
-     * @param response
-     * @param cookieName
-     * @param cookieValue
-     * @param cookieMaxage
-     * @Description: 设置Cookie的值 在指定时间内生效,但不编码
-     */
-    public static void setCookie(HttpServletRequest request, HttpServletResponse response, String cookieName,
-                                 String cookieValue, int cookieMaxage) {
-        setCookie(request, response, cookieName, cookieValue, cookieMaxage, false);
-    }
-
-    /**
-     * @param request
-     * @param response
-     * @param cookieName
-     * @param cookieValue
-     * @param isEncode
-     * @Description: 设置Cookie的值 不设置生效时间,但编码
+     * 设置Cookie的值 不设置生效时间,但编码
      * 在服务器被创建，返回给客户端，并且保存客户端
      * 如果设置了SETMAXAGE(int seconds)，会把cookie保存在客户端的硬盘中
      * 如果没有设置，会默认把cookie保存在浏览器的内存中
      * 一旦设置setPath()：只能通过设置的路径才能获取到当前的cookie信息
      */
-    public static void setCookie(HttpServletRequest request, HttpServletResponse response, String cookieName,
-                                 String cookieValue, boolean isEncode) {
-        setCookie(request, response, cookieName, cookieValue, -1, isEncode);
+    public static void setCookie(HttpServletRequest request, HttpServletResponse response,
+                                 String cookieName, String cookieValue, boolean isEncode) {
+        doSetCookie(request, response, cookieName, cookieValue, -1, isEncode);
     }
 
-    /**
-     * @param request
-     * @param response
-     * @param cookieName
-     * @param cookieValue
-     * @param cookieMaxage
-     * @param isEncode
-     * @Description: 设置Cookie的值 在指定时间内生效, 编码参数
-     */
-    public static void setCookie(HttpServletRequest request, HttpServletResponse response, String cookieName,
-                                 String cookieValue, int cookieMaxage, boolean isEncode) {
-        doSetCookie(request, response, cookieName, cookieValue, cookieMaxage, isEncode);
-    }
-
-    /**
-     * @param request
-     * @param response
-     * @param cookieName
-     * @param cookieValue
-     * @param cookieMaxage
-     * @param encodeString
-     * @Description: 设置Cookie的值 在指定时间内生效, 编码参数(指定编码)
-     */
-    public static void setCookie(HttpServletRequest request, HttpServletResponse response, String cookieName,
-                                 String cookieValue, int cookieMaxage, String encodeString) {
-        doSetCookie(request, response, cookieName, cookieValue, cookieMaxage, encodeString);
-    }
-
-    /**
-     * @param request
-     * @param response
-     * @param cookieName
-     * @Description: 删除Cookie带cookie域名
-     */
-    public static void deleteCookie(HttpServletRequest request, HttpServletResponse response,
-                                    String cookieName) {
+    public static void deleteCookie(HttpServletRequest request, HttpServletResponse response, String cookieName) {
         doSetCookie(request, response, cookieName, null, -1, false);
-//        doSetCookie(request, response, cookieName, "", -1, false);
     }
 
-
-    /**
-     * @param request
-     * @param response
-     * @param cookieName
-     * @param cookieValue
-     * @param cookieMaxage cookie生效的最大秒数
-     * @param isEncode
-     * @Description: 设置Cookie的值，并使其在指定时间内生效
-     */
-    private static final void doSetCookie(HttpServletRequest request, HttpServletResponse response,
-                                          String cookieName, String cookieValue, int cookieMaxage, boolean isEncode) {
+    private static void doSetCookie(HttpServletRequest request, HttpServletResponse response,
+                                    String cookieName, String cookieValue, int cookieMaxage, boolean isEncode) {
         try {
             if (cookieValue == null) {
                 cookieValue = "";
@@ -179,47 +81,11 @@ public final class CookieUtils {
         }
     }
 
-    /**
-     * @param request
-     * @param response
-     * @param cookieName
-     * @param cookieValue
-     * @param cookieMaxage cookie生效的最大秒数
-     * @param encodeString
-     * @Description: 设置Cookie的值，并使其在指定时间内生效
-     */
-    private static final void doSetCookie(HttpServletRequest request, HttpServletResponse response,
-                                          String cookieName, String cookieValue, int cookieMaxage,
-                                          String encodeString) {
-        try {
-            if (cookieValue == null) {
-                cookieValue = "";
-            } else {
-                cookieValue = URLEncoder.encode(cookieValue, encodeString);
-            }
-            Cookie cookie = new Cookie(cookieName, cookieValue);
-            if (cookieMaxage > 0) {
-                cookie.setMaxAge(cookieMaxage);
-            }
-            if (null != request) {// 设置域名的cookie
-                String domainName = getDomainName(request);
-                logger.info("========== domainName: {} ==========", domainName);
-                if (!"localhost".equals(domainName)) {
-                    cookie.setDomain(domainName);
-                }
-            }
-            cookie.setPath("/");
-            response.addCookie(cookie);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 
     /**
-     * @return
-     * @Description: 得到cookie的域名
+     * 得到cookie的域名
      */
-    private static final String getDomainName(HttpServletRequest request) {
+    private static String getDomainName(HttpServletRequest request) {
         String domainName = null;
 
         String serverName = request.getRequestURL().toString();

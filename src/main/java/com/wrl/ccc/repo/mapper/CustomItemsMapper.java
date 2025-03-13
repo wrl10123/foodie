@@ -50,12 +50,5 @@ public interface CustomItemsMapper {
             "</script>")
     List<ShopcartVO> queryItemsBySpecIds(@Param("list") List<String> list);
 
-    @Update("<script>" +
-            " update items_spec" +
-            " set stock = stock - #{pendingCounts}" +
-            " where id = #{specId}" +
-            " and stock >= #{pendingCounts}" +
-            "</script>")
-    int decreaseItemSpecStock(@Param("pendingCounts") Integer pendingCounts,
-                              @Param("specId") String specId);
+
 }

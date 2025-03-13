@@ -16,8 +16,12 @@ public interface OrderService {
      * @param shopcartList
      * @return
      */
-    OrderVO createOrder(SubmitOrderBO submitOrderBO, List<ShopcartBO> shopcartList);
+    String createOrder(SubmitOrderBO submitOrderBO, List<ShopcartBO> shopcartList);
 
+    /**
+     * 查看订单详情
+     */
+    OrderVO getOrderInfo(String orderId);
 
     /**
      * 修改订单状态

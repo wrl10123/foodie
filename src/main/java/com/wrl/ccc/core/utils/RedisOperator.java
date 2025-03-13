@@ -1,11 +1,13 @@
 package com.wrl.ccc.core.utils;
 
+import cn.hutool.json.JSONUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.connection.StringRedisConnection;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -96,6 +98,14 @@ public class RedisOperator {
      */
     public String get(String key) {
         return redisTemplate.opsForValue().get(key);
+    }
+
+    public <T> List<T> getList(String key, Class<T> t) {
+        String data = get(key);
+        if (data != null) {
+            return JSONUtil.toList(data, t);
+        }
+        return Collections.emptyList();
     }
 
     /**

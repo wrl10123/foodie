@@ -54,7 +54,7 @@
 //                "/address/list",
 //                "/address/add",
 //                "/address/update",
-//                "/address/setDefalut",
+//                "/address/setDefault",
 //                "/address/delete",
 //                "/orders/*",
 //                "/center/*",

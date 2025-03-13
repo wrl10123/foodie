@@ -17,3 +17,22 @@ spring:
       host: ${redis_host}
       password: ${redis_pwd}
 
+
+pay:
+  domain: https://ateddy.cn
+  timeout: 30
+  ali:
+    appId: aaa
+    privateKey: aaa
+    publicKey: aaa
+    serverUrl: https://openapi.alipay.com/gateway.do
+  wechat:
+    appId: bbb
+    appSecret: bbb
+    mchId: bbb
+    partnerKey: bbb
+    certPath: classpath:cert/apiclient_cert.pem
+  ios:
+    sandboxUrl: https://sandbox.itunes.apple.com/verifyReceipt
+    verifyUrl: https://buy.itunes.apple.com/verifyReceipt
+    autoKey:

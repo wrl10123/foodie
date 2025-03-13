@@ -70,7 +70,7 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public void setDefalut(String userId, String addressId) {
+    public void setDefault(String userId, String addressId) {
         //1.地址全部改非默认（一般也只有一个）
         userAddressRepository.lambdaUpdate()
                 .eq(UserAddress::getUserId, userId)
