@@ -2,6 +2,8 @@ package com.wrl.ccc.api.vo;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
 public class MerchantOrderVO {
 
@@ -17,7 +19,7 @@ public class MerchantOrderVO {
     /**
      * 实际支付总金额
      */
-    private Integer amount;
+    private BigDecimal amount;
 
     /**
      * 支付方式

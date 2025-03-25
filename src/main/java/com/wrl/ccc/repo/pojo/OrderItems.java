@@ -2,6 +2,8 @@ package com.wrl.ccc.repo.pojo;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
 public class OrderItems {
     /**
@@ -42,7 +44,7 @@ public class OrderItems {
     /**
      * 成交价格
      */
-    private Integer price;
+    private BigDecimal price;
 
     /**
      * 购买数量

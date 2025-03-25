@@ -41,12 +41,12 @@ public class ItemsSpec {
     /**
      * 优惠价
      */
-    private Integer priceDiscount;
+    private BigDecimal priceDiscount;
 
     /**
      * 原价
      */
-    private Integer priceNormal;
+    private BigDecimal priceNormal;
 
     /**
      * 创建时间

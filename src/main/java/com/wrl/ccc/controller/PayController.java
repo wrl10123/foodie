@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
+
 /**
  * 支付模块
  */
@@ -43,7 +45,7 @@ public class PayController {
         merchantOrderVO.setReturnUrl(payReturnUrl);
 
         //1分钱，方便测试
-        merchantOrderVO.setAmount(1);
+        merchantOrderVO.setAmount(BigDecimal.valueOf(1));
 
         // 2.发送给对应的第三方，返回相应的数据流给前端。
         // 数据流有多种，例如网页一般返回二维码的数据流，移动端返回调起客户端（支付宝、微信、银行app等等）的数据流

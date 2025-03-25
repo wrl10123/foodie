@@ -16,6 +16,7 @@ import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.enums.OrderStatusEnum;
 import com.wrl.ccc.core.enums.StatusEnum;
 import com.wrl.ccc.core.exception.BizException;
+import com.wrl.ccc.core.utils.BigDecimalUtil;
 import com.wrl.ccc.core.utils.CookieUtils;
 import com.wrl.ccc.core.utils.RedisOperator;
 import com.wrl.ccc.repo.OrderItemsRepository;
@@ -42,6 +43,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -140,9 +142,9 @@ public class OrderServiceImpl implements OrderService {
         Map<String, Shopcart> shopcartMap = shopcartList.stream().collect(Collectors.toMap(Shopcart::getSpecId, Function.identity()));
 
         //1.保存订单中的商品信息
-        int totalAmount = 0;    //原价
-        int realPayAmount = 0;  //优惠后的实际支付累计
-        int postAmount = 0;     //邮费
+        BigDecimal totalAmount = BigDecimal.valueOf(0);    //原价
+        BigDecimal realPayAmount = BigDecimal.valueOf(0);  //优惠后的实际支付累计
+        BigDecimal postAmount = BigDecimal.valueOf(0);     //邮费
         for (Shopcart itemSpec : shopcartList) {
             String itemSplitId = itemSpec.getSpecId();
             //1.1 查询规格的价格详情，获取价格
@@ -153,9 +155,9 @@ public class OrderServiceImpl implements OrderService {
             int buyCounts = shopcart.getBuyCounts();
 
             //总价
-            totalAmount += itemsSpec.getPriceNormal() * buyCounts;
+            totalAmount = BigDecimalUtil.add(totalAmount, BigDecimalUtil.multiply(itemsSpec.getPriceNormal() , BigDecimal.valueOf(buyCounts)));
             //实际支付价格
-            realPayAmount += itemsSpec.getPriceDiscount() * buyCounts;
+            realPayAmount = BigDecimalUtil.add(realPayAmount, BigDecimalUtil.multiply(itemsSpec.getPriceDiscount() , BigDecimal.valueOf(buyCounts)));
 
             //1.2 获取商品信息、商品图片
             String itemId = itemsSpec.getItemId();
@@ -229,7 +231,7 @@ public class OrderServiceImpl implements OrderService {
         merchantOrderVO.setMerchantOrderId(orderId);
         merchantOrderVO.setMerchantUserId(orders.getUserId());
         //实际支付金额+邮费
-        merchantOrderVO.setAmount(orders.getRealPayAmount() + orders.getPostAmount());
+        merchantOrderVO.setAmount(BigDecimalUtil.add(orders.getRealPayAmount() , orders.getPostAmount()));
         merchantOrderVO.setPayMethod(orders.getPayMethod());
 
         OrderVO orderVO = new OrderVO();

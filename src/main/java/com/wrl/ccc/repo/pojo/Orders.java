@@ -2,6 +2,7 @@ package com.wrl.ccc.repo.pojo;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -34,17 +35,17 @@ public class Orders {
     /**
      * 订单总价格
      */
-    private Integer totalAmount;
+    private BigDecimal totalAmount;
 
     /**
      * 实际支付总价格
      */
-    private Integer realPayAmount;
+    private BigDecimal realPayAmount;
 
     /**
      * 邮费 默认可以为零，代表包邮
      */
-    private Integer postAmount;
+    private BigDecimal postAmount;
 
     /**
      * 支付方式 1:微信 2:支付宝

@@ -48,6 +48,10 @@ public class BigDecimalUtil {
         return b1.multiply(b2);
     }
 
+    public static BigDecimal multiply(BigDecimal num1, BigDecimal num2) {
+        return multiply(num1.toString(), num2.toString());
+    }
+
     /**
      * 除法运算
      *
