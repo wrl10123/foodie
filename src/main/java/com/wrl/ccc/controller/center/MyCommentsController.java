@@ -2,7 +2,7 @@ package com.wrl.ccc.controller.center;
 
 import com.wrl.ccc.api.PageDto;
 import com.wrl.ccc.api.Result;
-import com.wrl.ccc.api.bo.center.OrderItemsCommentsBO;
+import com.wrl.ccc.api.req.center.OrderItemsCommentsReq;
 import com.wrl.ccc.controller.BaseController;
 import com.wrl.ccc.core.enums.StatusEnum;
 import com.wrl.ccc.repo.pojo.OrderItems;
@@ -65,7 +65,7 @@ public class MyCommentsController extends BaseController {
     @PostMapping("saveList")
     public Result saveList(@RequestParam String userId,
                            @RequestParam String orderId,
-                           @RequestBody List<OrderItemsCommentsBO> commentList) {
+                           @RequestBody List<OrderItemsCommentsReq> commentList) {
         //判断用户和订单是否关联
         Result checkOrder = checkUserOrder(userId, orderId);
         if (checkOrder.getStatus() != HttpStatus.OK.value()) {

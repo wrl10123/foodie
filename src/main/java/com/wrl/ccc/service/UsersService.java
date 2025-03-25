@@ -1,33 +1,53 @@
 package com.wrl.ccc.service;
 
-import com.wrl.ccc.api.bo.UserBO;
+import com.wrl.ccc.api.Result;
+import com.wrl.ccc.api.req.UserReq;
+import com.wrl.ccc.api.req.center.CenterUserReq;
+import com.wrl.ccc.api.vo.UsersVO;
 import com.wrl.ccc.repo.pojo.Users;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 public interface UsersService {
 
     /**
-     * 判断用户名是否存在
-     *
-     * @param username
-     * @return
+     * 查询用户名
      */
-    boolean queryUsernameIsExist(String username);
+    Result<String> queryUsername(String username);
 
     /**
      * 创建用户
-     *
-     * @param userBO
-     * @return
      */
-    Users createUser(UserBO userBO);
+    Result<String> createUser(HttpServletRequest request, HttpServletResponse response, UserReq userBO);
 
     /**
-     * 检索用户名是否和密码匹配
-     *
-     * @param username
-     * @param password
-     * @return
+     * 登录
      */
-    Users queryUserForLogin(String username, String password);
+    Result<UsersVO> login(HttpServletRequest request, HttpServletResponse response, UserReq req);
 
+
+    UsersVO syncUser(HttpServletRequest request, HttpServletResponse response, Users user);
+
+
+    //---- 用户中心
+
+    /**
+     * 查询用户信息
+     */
+    Result<Users> queryUserInfo(String userId);
+
+    /**
+     * 修改用户信息
+     */
+    Result<Users> updateUserInfo(String userId, CenterUserReq centerUserBO);
+
+    /**
+     * 用户头像更新
+     */
+    Result<Users> updateUserFace(String userId, String faceUrl);
+
+    /**
+     * 修改用户密码
+     */
+    Boolean updateUserPassword(String userId, String oldPassword, String newPassword);
 }

@@ -1,11 +1,11 @@
-package com.wrl.ccc.api.bo;
+package com.wrl.ccc.api.req;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
-public class UserAddressBO {
+public class UserAddressReq {
 
     private String addressId;
 

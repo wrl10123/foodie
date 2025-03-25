@@ -1,16 +1,21 @@
 package com.wrl.ccc.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.json.JSONUtil;
-import com.wrl.ccc.api.bo.ShopcartBO;
-import com.wrl.ccc.api.bo.SubmitOrderBO;
+import com.wrl.ccc.api.PageDto;
+import com.wrl.ccc.api.PageReq;
+import com.wrl.ccc.api.Result;
+import com.wrl.ccc.api.req.QueryShopcartReq;
+import com.wrl.ccc.api.req.SubmitOrderReq;
 import com.wrl.ccc.api.vo.MerchantOrderVO;
 import com.wrl.ccc.api.vo.OrderVO;
 import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.enums.OrderStatusEnum;
 import com.wrl.ccc.core.enums.StatusEnum;
+import com.wrl.ccc.core.exception.BizException;
 import com.wrl.ccc.core.utils.CookieUtils;
 import com.wrl.ccc.core.utils.RedisOperator;
 import com.wrl.ccc.repo.OrderItemsRepository;
@@ -21,12 +26,18 @@ import com.wrl.ccc.repo.pojo.ItemsSpec;
 import com.wrl.ccc.repo.pojo.OrderItems;
 import com.wrl.ccc.repo.pojo.OrderStatus;
 import com.wrl.ccc.repo.pojo.Orders;
+import com.wrl.ccc.repo.pojo.Shopcart;
 import com.wrl.ccc.repo.pojo.UserAddress;
 import com.wrl.ccc.service.AddressService;
 import com.wrl.ccc.service.ItemService;
 import com.wrl.ccc.service.OrderService;
+import com.wrl.ccc.service.ShopcartService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +58,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderItemsRepository orderItemsRepository;
     private final OrderStatusRepository orderStatusRepository;
 
+    private final ShopcartService shopcartService;
     private final AddressService addressService;
     private final ItemService itemService;
 
@@ -54,24 +66,91 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public String createOrder(SubmitOrderBO req, List<ShopcartBO> shopcartList) {
+    public Result<String> createOrder(HttpServletRequest request, HttpServletResponse response, SubmitOrderReq req) {
+        // 1. 校验订单token
+        checkOrderToken(req.getToken(), request.getSession());
+
+        //勾选的商品id
+        List<String> submitSpecId = Arrays.stream(req.getItemSpecIds().split(",")).toList();
+
+        // 2. 校验勾选购物车商品
+        String userId = req.getUserId();
+        QueryShopcartReq shopcartReq = new QueryShopcartReq();
+        shopcartReq.setUserId(userId);
+        shopcartReq.setItemSpecIdList(submitSpecId);
+        PageDto<Shopcart> shopcartPageDto = shopcartService.listShopcart(PageReq.of(shopcartReq, 100));
+
+        //订单中提交的商品列表
+        List<Shopcart> submitShopcart = shopcartPageDto.getRows();
+        if (CollectionUtil.isEmpty(submitShopcart) || submitSpecId.size() != submitShopcart.size()) {
+            return Result.errorMsg("购物车数据异常");
+        }
+
+        // 4. 创建订单
+        String orderId = createOrder(req, submitShopcart);
+        log.info("【创建订单】成功。orderId={}", orderId);
+
+        // 5. 移除购物车中已结算的商品
+        for (Shopcart shopcart : submitShopcart) {
+            shopcartService.delShopcart(req.getUserId(), shopcart.getSpecId());
+        }
+        List<Shopcart> shopcartAll = shopcartService.queryShopcartAll(userId);
+        CookieUtils.setCookie(request, response, Const.cookie_shopcart, JSONUtil.toJsonStr(shopcartAll), true);
+
+        //todo 方便测试，直接调用支付接口
+//        OrderPayReq payReq = new OrderPayReq();
+//        payReq.setUserId(userId);
+//        payReq.setOrderId(orderId);
+//        payController.payOrder(payReq);
+
+        //返回
+        return Result.ok(orderId);
+    }
+
+    private void checkOrderToken(String paramToken, HttpSession session) {
+        //订单幂等性校验
+
+        //加锁
+//        String lockKey = "LOCK_KEY_" + request.getSession().getId();
+//        RLock lock = redissonClient.getLock(lockKey);
+//        lock.lock(5, TimeUnit.SECONDS);
+//        try {
+        String orderToken = redisOperator.get(Const.redis_order_token + session.getId());
+        if (StringUtils.isEmpty(orderToken)) {
+            throw new BizException("orderToken不存在");
+        }
+        if (!orderToken.equals(paramToken)) {
+            throw new BizException("orderToken不正确");
+        }
+        redisOperator.del(Const.redis_order_token + session.getId());
+//        } finally {
+//            //释放锁
+//            try {
+//                lock.unlock();
+//            } catch (Exception e) {
+//                log.warn("订单锁释放异常. msg={}", e.getMessage());
+//            }
+//        }
+    }
+
+    public String createOrder(SubmitOrderReq req, List<Shopcart> shopcartList) {
         //创建一个订单id
         String orderId = IdUtil.getSnowflakeNextIdStr();
         //购物车商品
-        Map<String, ShopcartBO> shopcartMap = shopcartList.stream().collect(Collectors.toMap(ShopcartBO::getSpecId, Function.identity()));
+        Map<String, Shopcart> shopcartMap = shopcartList.stream().collect(Collectors.toMap(Shopcart::getSpecId, Function.identity()));
 
         //1.保存订单中的商品信息
         int totalAmount = 0;    //原价
         int realPayAmount = 0;  //优惠后的实际支付累计
         int postAmount = 0;     //邮费
-        List<String> itemSplitIds = Arrays.stream(req.getItemSpecIds().split(",")).toList();
-        for (String itemSplitId : itemSplitIds) {
+        for (Shopcart itemSpec : shopcartList) {
+            String itemSplitId = itemSpec.getSpecId();
             //1.1 查询规格的价格详情，获取价格
             ItemsSpec itemsSpec = itemService.queryItemsBySpecId(itemSplitId);
 
             //从购物车中获取商品
-            ShopcartBO shopcartBO = shopcartMap.get(itemSplitId);
-            int buyCounts = shopcartBO.getBuyCounts();
+            Shopcart shopcart = shopcartMap.get(itemSplitId);
+            int buyCounts = shopcart.getBuyCounts();
 
             //总价
             totalAmount += itemsSpec.getPriceNormal() * buyCounts;

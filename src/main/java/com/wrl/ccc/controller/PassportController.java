@@ -1,18 +1,15 @@
 package com.wrl.ccc.controller;
 
-import cn.hutool.json.JSONUtil;
 import com.wrl.ccc.api.Result;
-import com.wrl.ccc.api.bo.ShopcartBO;
-import com.wrl.ccc.api.bo.UserBO;
+import com.wrl.ccc.api.req.UserReq;
 import com.wrl.ccc.api.vo.UsersVO;
 import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.utils.CookieUtils;
-import com.wrl.ccc.core.utils.MD5Utils;
 import com.wrl.ccc.core.utils.RedisOperator;
-import com.wrl.ccc.repo.pojo.Users;
 import com.wrl.ccc.service.UsersService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,12 +19,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 /**
  * 用户管理
  */
+@AllArgsConstructor
 @RestController
 @RequestMapping("passport")
 public class PassportController extends BaseController {
@@ -41,26 +36,20 @@ public class PassportController extends BaseController {
      * 用户名是否存在
      */
     @GetMapping("usernameIsExist")
-    public Result usernameIsExist(@RequestParam String username) {
-        //1.判断用户名不可为空
+    public Result<String> usernameIsExist(@RequestParam String username) {
         if (StringUtils.isBlank(username)) {
             return Result.errorMsg("用户名不能为空");
         }
-        //2.查找注册的用户名是否存在
-        boolean isExist = usersService.queryUsernameIsExist(username);
-        if (isExist) {
-            return Result.errorMsg("用户名已存在");
-        }
-        return Result.ok();
+        return usersService.queryUsername(username);
     }
 
     /**
      * 用户注册
      */
     @PostMapping("regist")
-    public Result regist(@RequestBody UserBO userBO,
-                         HttpServletRequest request,
-                         HttpServletResponse response) {
+    public Result<String> regist(@RequestBody UserReq userBO,
+                                 HttpServletRequest request,
+                                 HttpServletResponse response) {
         String username = userBO.getUsername();
         String password = userBO.getPassword();
         String confirmPassword = userBO.getConfirmPassword();
@@ -70,102 +59,33 @@ public class PassportController extends BaseController {
                 StringUtils.isBlank(confirmPassword)) {
             return Result.errorMsg("用户名或密码不能为空");
         }
-        //2.查询用户名是否存在
-        boolean isExist = usersService.queryUsernameIsExist(username);
-        if (isExist) {
-            return Result.errorMsg("用户名已存在");
-        }
-        //3.判断密码长度不少于6
+        //2.判断密码长度不少于6
         if (password.length() < 6) {
             return Result.errorMsg("密码长度不能少于6");
         }
-        //4.判断两次密码是否一致
+        //3.判断两次密码是否一致
         if (!StringUtils.equals(password, confirmPassword)) {
             return Result.errorMsg("两次密码不一致");
         }
-        Users userResult = usersService.createUser(userBO);
-
-        UsersVO usersVO = setTokenUser(userResult);
-
-        //设置cookie
-        CookieUtils.setCookie(request, response, "user", JSONUtil.toJsonStr(usersVO), true);
-
-        //同步购物车数据
-        syncShopCartData(usersVO.getId(), request, response);
-
-        return Result.ok();
+        return usersService.createUser(request, response, userBO);
     }
 
     /**
      * 用户登录
      */
     @PostMapping("login")
-    public Result login(@RequestBody UserBO userBO,
-                        HttpServletRequest request,
-                        HttpServletResponse response) {
-        String username = userBO.getUsername();
-        String password = userBO.getPassword();
-        //1.判断用户名或密码不能为空
-        if (StringUtils.isBlank(username) ||
-                StringUtils.isBlank(password)) {
+    public Result<UsersVO> login(@RequestBody UserReq req,
+                                 HttpServletRequest request,
+                                 HttpServletResponse response) {
+        //判断用户名或密码不能为空
+        if (StringUtils.isBlank(req.getUsername()) ||
+                StringUtils.isBlank(req.getPassword())) {
             return Result.errorMsg("用户名或密码不能为空");
         }
-        String md5Password = MD5Utils.getMD5Str(userBO.getPassword());
-        Users userResult = usersService.queryUserForLogin(userBO.getUsername(), md5Password);
-        if (userResult == null) {
-            return Result.errorMsg("用户名或密码错误");
-        }
-        UsersVO usersVO = setTokenUser(userResult);
 
-        //设置cookie
-        CookieUtils.setCookie(request, response, "user",
-                JSONUtil.toJsonStr(usersVO), true);
-        //同步购物车数据
-        syncShopCartData(userResult.getId(), request, response);
-        return Result.ok(userResult);
+        return usersService.login(request, response, req);
     }
 
-    /**
-     * 注册成功以后，同步cookie和redis中的购物车数据
-     */
-    private void syncShopCartData(String userId,
-                                  HttpServletRequest request,
-                                  HttpServletResponse response) {
-        /*
-            1.redis中有数据：cookie中购物车有商品，如果与redis中的商品相同，直接删除redis中的商品，以cookie为准。（参考京东）
-                           cookie中购物车为空，把redis数据同步至cookie
-            2.redis中无数据：cookie中购物车有商品，直接把数据放入redis
-                           cookie中购物车为空，不做任何处理
-            最后要保持redis和cookie的购物车数据一致
-         */
-        //从redis里面拿购物车数据
-        String shopCartRedis = redisOperator.get(Const.redis_shopcart + ":" + userId);
-        //从cookie里面拿购物车数据
-        String shopCartCookie = CookieUtils.getCookieValue(request, Const.redis_shopcart, true);
-        if (StringUtils.isNotBlank(shopCartRedis)) {
-            if (StringUtils.isNotBlank(shopCartCookie)) {
-                //合并。有商品冲突，cookie覆盖redis
-                List<ShopcartBO> shopCartListRedis = JSONUtil.toList(shopCartRedis, ShopcartBO.class);
-                List<ShopcartBO> shopCartListCookie = JSONUtil.toList(shopCartCookie, ShopcartBO.class);
-                List<String> specIdsCookie = shopCartListCookie.stream()
-                        .map(ShopcartBO::getSpecId).collect(Collectors.toList());
-                for (ShopcartBO scRedis : shopCartListRedis) {
-                    if (!specIdsCookie.contains(scRedis.getSpecId())) {
-                        shopCartListCookie.add(scRedis);
-                    }
-                }
-                String newShopCartData = JSONUtil.toJsonStr(shopCartListCookie);
-                CookieUtils.setCookie(request, response, Const.redis_shopcart, newShopCartData, true);
-                redisOperator.set(Const.redis_shopcart + ":" + userId, newShopCartData);
-            } else {
-                CookieUtils.setCookie(request, response, Const.redis_shopcart, shopCartRedis, true);
-            }
-        } else {
-            if (StringUtils.isNotBlank(shopCartCookie)) {
-                redisOperator.set(Const.redis_shopcart + ":" + userId, shopCartCookie);
-            }
-        }
-    }
 
     /**
      * 用户退出登录
@@ -173,15 +93,14 @@ public class PassportController extends BaseController {
      * @param userId
      */
     @PostMapping("logout")
-    public Result logout(@RequestParam String userId,
-                         HttpServletRequest request,
-                         HttpServletResponse response) {
-        //设置cookie
+    public Result<String> logout(@RequestParam String userId,
+                                 HttpServletRequest request,
+                                 HttpServletResponse response) {
+        //删除cookie
         CookieUtils.deleteCookie(request, response, "user");
-        // 用户退出登录，清除购物车
-        CookieUtils.deleteCookie(request, response, Const.redis_shopcart);
-
-        redisOperator.del(REDIS_USER_TOKEN + ":" + userId);
+        //清除购物车
+        CookieUtils.deleteCookie(request, response, Const.cookie_shopcart);
+        redisOperator.del(Const.REDIS_USER_TOKEN + userId);
 
         return Result.ok();
     }

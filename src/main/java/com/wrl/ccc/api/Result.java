@@ -1,72 +1,62 @@
 package com.wrl.ccc.api;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.Getter;
+import lombok.Data;
 
-@Getter
-public class Result {
+@Data
+public class Result<T> {
 
-    // 定义jackson对象
-    private static final ObjectMapper MAPPER = new ObjectMapper();
-
-    // 响应业务状态
     private Integer status;
 
-    // 响应消息
     private String msg;
 
-    // 响应中的数据
-    private Object data;
-
-    @JsonIgnore
-    private String ok;    // 不使用
+    private T data;
 
     public Result() {
-
+        this.status = 200;
+        this.msg = "OK";
     }
 
-    public Result(Integer status, String msg, Object data) {
-        this.status = status;
+    public Result(String msg) {
+        this.status = 500;
         this.msg = msg;
-        this.data = data;
     }
 
-    public Result(Integer status, String msg, Object data, String ok) {
-        this.status = status;
-        this.msg = msg;
-        this.data = data;
-        this.ok = ok;
-    }
-
-    public Result(Object data) {
+    public Result(T data) {
         this.status = 200;
         this.msg = "OK";
         this.data = data;
     }
 
+    public Result(Integer status, String msg, T data) {
+        this.status = status;
+        this.msg = msg;
+        this.data = data;
+    }
+
+    @JsonIgnore
     public Boolean isOK() {
-        return this.status == 200;
+        return status == 200;
     }
 
-    public static Result ok(Object data) {
-        return new Result(data);
+    public static <T> Result<T> ok() {
+        return new Result<T>();
     }
 
-    public static Result ok() {
-        return new Result(null);
+    public static <T> Result<T> ok(T data) {
+        return new Result<T>(data);
     }
 
-    public static Result errorMsg(String msg) {
-        return new Result(500, msg, null);
+    public static <T> Result<T> errorMsg(String msg) {
+        return new Result<T>(500, msg, null);
     }
 
-    public static Result errorMap(Object data) {
-        return new Result(501, "error", data);
+    public static <T> Result<T> errorMap(T data) {
+        return new Result<T>(501, "error", data);
     }
 
-    public static Result errorUserTicket(String msg) {
-        return new Result(557, msg, null);
+    public static <T> Result<T> errorUserTicket(String msg) {
+        return new Result<T>(557, msg, null);
     }
 
 

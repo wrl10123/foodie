@@ -2,7 +2,7 @@ package com.wrl.ccc.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.wrl.ccc.api.bo.UserAddressBO;
+import com.wrl.ccc.api.req.UserAddressReq;
 import com.wrl.ccc.core.enums.StatusEnum;
 import com.wrl.ccc.repo.UserAddressRepository;
 import com.wrl.ccc.repo.pojo.UserAddress;
@@ -33,7 +33,7 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public void addUserAddress(UserAddressBO userAddressBO) {
+    public void addUserAddress(UserAddressReq userAddressBO) {
         //1.判断当前用户是否存在地址，如果没有，怎新增‘默认地址’
         Integer isDefault = 0;
         List<UserAddress> userAddresses = queryAll(userAddressBO.getUserId());
@@ -52,7 +52,7 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public void updateUserAddress(UserAddressBO userAddressBO) {
+    public void updateUserAddress(UserAddressReq userAddressBO) {
         UserAddress userAddress = new UserAddress();
         BeanUtils.copyProperties(userAddressBO, userAddress);
         userAddress.setId(userAddressBO.getAddressId());

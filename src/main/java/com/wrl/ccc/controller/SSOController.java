@@ -2,10 +2,10 @@ package com.wrl.ccc.controller;
 
 import cn.hutool.json.JSONUtil;
 import com.wrl.ccc.api.Result;
+import com.wrl.ccc.api.req.UserReq;
 import com.wrl.ccc.api.vo.UsersVO;
 import com.wrl.ccc.core.utils.MD5Utils;
 import com.wrl.ccc.core.utils.RedisOperator;
-import com.wrl.ccc.repo.pojo.Users;
 import com.wrl.ccc.service.UsersService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -120,12 +120,16 @@ public class SSOController {
             return "login";
         }
 
-        Users userResult = usersService.queryUserForLogin(username,
-                MD5Utils.getMD5Str(password));
-        if (userResult == null) {
+        UserReq userBO = new UserReq();
+        userBO.setUsername(username);
+        userBO.setPassword(password);
+        Result<UsersVO> loginResult = usersService.login(request, response, userBO);
+        if (!loginResult.isOK()) {
             model.addAttribute("errmsg", "用户名或密码错误");
             return "login";
         }
+
+        UsersVO userResult = loginResult.getData();
 
         //2. 实现用户的redis会话
         UsersVO usersVO = new UsersVO();

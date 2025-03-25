@@ -2,6 +2,7 @@ package com.wrl.ccc.controller;
 
 import com.wrl.ccc.api.Result;
 import com.wrl.ccc.api.vo.UsersVO;
+import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.utils.RedisOperator;
 import com.wrl.ccc.repo.pojo.Orders;
 import com.wrl.ccc.repo.pojo.Users;
@@ -23,9 +24,6 @@ public class BaseController {
 
     public static final int COMMENT_PAGE_SIZE = 10;
     public static final int SEARCH_PAGE_SIZE = 20;
-
-    public static final String REDIS_USER_TOKEN = "REDIS_USER_TOKEN";
-
 
 
     @Autowired
@@ -65,14 +63,5 @@ public class BaseController {
         return errorMap;
     }
 
-    public UsersVO setTokenUser(Users userResult) {
-        //存入redis
-        String uuid = UUID.randomUUID().toString().trim();
-        redisOperator.set(REDIS_USER_TOKEN + ":" + userResult.getId(), uuid);
 
-        UsersVO usersVO = new UsersVO();
-        BeanUtils.copyProperties(userResult, usersVO);
-        usersVO.setUserUniqueToken(uuid);
-        return usersVO;
-    }
 }

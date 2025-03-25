@@ -1,11 +1,11 @@
-package com.wrl.ccc.api.bo;
+package com.wrl.ccc.api.req;
 
 import lombok.Data;
 import lombok.ToString;
 
 @Data
 @ToString
-public class SubmitOrderBO {
+public class SubmitOrderReq {
 
     /**
      * 用户id

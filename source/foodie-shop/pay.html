@@ -195,7 +195,7 @@
 												<div class="item-price price-promo-promo">
 													<div class="price-content">
 														<em
-															class="J_Price price-now">{{orderItem.priceDiscount / 100}}</em>
+															class="J_Price price-now">{{orderItem.priceDiscount}}</em>
 													</div>
 												</div>
 											</li>
@@ -213,7 +213,7 @@
 										<li class="td td-sum">
 											<div class="td-inner">
 												<em tabindex="0"
-													class="J_ItemSum number">{{orderItem.priceDiscount * orderItem.buyCounts / 100}}</em>
+													class="J_ItemSum number">{{orderItem.priceDiscount * orderItem.buyCounts}}</em>
 											</div>
 										</li>
 										<li class="td td-oplist">
@@ -257,7 +257,7 @@
 					<p class="price g_price ">
 						合计（包邮）
 						<!-- <span>¥</span> -->
-						<em class="pay-sum">¥{{totalAmount / 100}}</em>
+						<em class="pay-sum">¥{{totalAmount}}</em>
 					</p>
 				</div>
 
@@ -268,7 +268,7 @@
 							<div tabindex="0" id="holyshit267" class="realPay"><em class="t">实付款：</em>
 								<span class="price g_price ">
 									<!-- <span>¥</span>  -->
-									<em class="style-large-bold-red " id="J_ActualFee">¥{{totalAmount / 100}}</em>
+									<em class="style-large-bold-red " id="J_ActualFee">¥{{totalAmount}}</em>
 								</span>
 							</div>
 

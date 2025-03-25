@@ -1,7 +1,7 @@
 package com.wrl.ccc.controller;
 
 import com.wrl.ccc.api.Result;
-import com.wrl.ccc.api.bo.UserAddressBO;
+import com.wrl.ccc.api.req.UserAddressReq;
 import com.wrl.ccc.repo.pojo.UserAddress;
 import com.wrl.ccc.service.AddressService;
 import org.apache.commons.lang3.StringUtils;
@@ -40,7 +40,7 @@ public class AddressController {
      * 添加收获地址
      */
     @PostMapping("add")
-    public Result add(@RequestBody UserAddressBO userAddressBO) {
+    public Result add(@RequestBody UserAddressReq userAddressBO) {
         if (userAddressBO.getReceiver().length() > 16) {
             return Result.errorMsg("收货人姓名不能太长");
         }
@@ -64,7 +64,7 @@ public class AddressController {
      * 修改收获地址
      */
     @PostMapping("update")
-    public Result update(@RequestBody UserAddressBO userAddressBO) {
+    public Result update(@RequestBody UserAddressReq userAddressBO) {
         if (StringUtils.isBlank(userAddressBO.getAddressId())) {
             return Result.errorMsg("地址id不可为空");
         }

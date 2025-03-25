@@ -1,22 +1,19 @@
 package com.wrl.ccc.service;
 
-import com.wrl.ccc.api.bo.ShopcartBO;
-import com.wrl.ccc.api.bo.SubmitOrderBO;
+import com.wrl.ccc.api.Result;
+import com.wrl.ccc.api.req.SubmitOrderReq;
 import com.wrl.ccc.api.vo.OrderVO;
 import com.wrl.ccc.repo.pojo.OrderStatus;
-
-import java.util.List;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 public interface OrderService {
 
+
     /**
      * 用于创建订单相关信息
-     *
-     * @param submitOrderBO
-     * @param shopcartList
-     * @return
      */
-    String createOrder(SubmitOrderBO submitOrderBO, List<ShopcartBO> shopcartList);
+    Result<String> createOrder(HttpServletRequest request, HttpServletResponse response, SubmitOrderReq req);
 
     /**
      * 查看订单详情

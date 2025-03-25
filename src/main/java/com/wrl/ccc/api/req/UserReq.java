@@ -1,9 +1,9 @@
-package com.wrl.ccc.api.bo;
+package com.wrl.ccc.api.req;
 
 import lombok.Data;
 
 @Data
-public class UserBO {
+public class UserReq {
 
     /**
      * 用户名

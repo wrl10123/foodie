@@ -1,7 +1,7 @@
 package com.wrl.ccc.service.center;
 
 import com.wrl.ccc.api.PageDto;
-import com.wrl.ccc.api.bo.center.OrderItemsCommentsBO;
+import com.wrl.ccc.api.req.center.OrderItemsCommentsReq;
 import com.wrl.ccc.repo.pojo.OrderItems;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public interface MyCommentsService {
      * @param orderId
      * @param commentList
      */
-    void saveComments(String userId, String orderId, List<OrderItemsCommentsBO> commentList);
+    void saveComments(String userId, String orderId, List<OrderItemsCommentsReq> commentList);
 
     /**
      * 查询我的评价列表

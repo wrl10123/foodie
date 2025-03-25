@@ -1,18 +1,16 @@
 package com.wrl.ccc.controller.center;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.json.JSONUtil;
 import com.wrl.ccc.api.Result;
-import com.wrl.ccc.api.bo.center.CenterUserBO;
-import com.wrl.ccc.api.vo.UsersVO;
+import com.wrl.ccc.api.req.center.CenterUserReq;
 import com.wrl.ccc.controller.BaseController;
 import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.FileUpload;
-import com.wrl.ccc.core.utils.CookieUtils;
 import com.wrl.ccc.repo.pojo.Users;
-import com.wrl.ccc.service.center.CenterUserService;
+import com.wrl.ccc.service.UsersService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.BindingResult;
@@ -29,17 +27,18 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Date;
-import java.util.Map;
 
 /**
  * 用户中心/用户信息
  */
+@AllArgsConstructor
 @RestController
 @RequestMapping("userInfo")
 public class CenterUserController extends BaseController {
 
-    @Autowired
-    private CenterUserService centerUserService;
+
+    private final UsersService usersService;
+
     @Autowired
     private FileUpload fileUpload;
 
@@ -54,17 +53,15 @@ public class CenterUserController extends BaseController {
     public Result update(HttpServletRequest request,
                          HttpServletResponse response,
                          @RequestParam String userId,
-                         @RequestBody @Valid CenterUserBO centerUserBO,
+                         @RequestBody @Valid CenterUserReq centerUserBO,
                          BindingResult result) {
-        if (result.hasErrors()) {
-            Map<String, String> errors = getErrors(result);
-            return Result.errorMap(errors);
-        }
-        Result resp = centerUserService.updateUserInfo(userId, centerUserBO);
-        //重置token
-        UsersVO usersVO = setTokenUser((Users) resp.getData());
-        CookieUtils.setCookie(request, response, "user",
-                JSONUtil.toJsonStr(usersVO), true);
+//        if (result.hasErrors()) {
+//            Map<String, String> errors = getErrors(result);
+//            return Result.errorMap(errors);
+//        }
+        Result<Users> resp = usersService.updateUserInfo(userId, centerUserBO);
+
+        usersService.syncUser(request, response, resp.getData());
 
         return Result.ok();
     }
@@ -107,12 +104,10 @@ public class CenterUserController extends BaseController {
                 + File.separator + newFileName;
         //由于浏览器可能存在缓存，所以这里要添加一个时间戳
         imageServerUrl += "?t=" + DateUtil.format(new Date(), Const.DATE_PATTERN);
-        Result resp = centerUserService.updateUserFace(userId, imageServerUrl);
-        //重置token
-        UsersVO usersVO = setTokenUser((Users) resp.getData());
-        //设置cookie
-        CookieUtils.setCookie(request, response, "user",
-                JSONUtil.toJsonStr(usersVO), true);
+        Result<Users> resp = usersService.updateUserFace(userId, imageServerUrl);
+
+        usersService.syncUser(request, response, resp.getData());
+
         return Result.ok();
     }
 
@@ -174,10 +169,10 @@ public class CenterUserController extends BaseController {
      * @return
      */
     @PostMapping("updatePassword")
-    public Result updatePassword(@RequestParam String userId,
-                                 @RequestParam String oldPassword,
-                                 @RequestParam String newPassword) {
-        Boolean status = centerUserService.updateUserPassword(userId, oldPassword, newPassword);
+    public Result<String> updatePassword(@RequestParam String userId,
+                                         @RequestParam String oldPassword,
+                                         @RequestParam String newPassword) {
+        Boolean status = usersService.updateUserPassword(userId, oldPassword, newPassword);
         if (status) {
             return Result.ok();
         }

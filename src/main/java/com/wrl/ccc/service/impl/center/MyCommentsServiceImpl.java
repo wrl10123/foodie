@@ -3,7 +3,7 @@ package com.wrl.ccc.service.impl.center;
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.wrl.ccc.api.PageDto;
-import com.wrl.ccc.api.bo.center.OrderItemsCommentsBO;
+import com.wrl.ccc.api.req.center.OrderItemsCommentsReq;
 import com.wrl.ccc.api.vo.MyCommentVO;
 import com.wrl.ccc.core.enums.StatusEnum;
 import com.wrl.ccc.repo.ItemsCommentsRepository;
@@ -47,9 +47,9 @@ public class MyCommentsServiceImpl implements MyCommentsService {
 
     @Transactional(propagation = Propagation.REQUIRED)
     @Override
-    public void saveComments(String userId, String orderId, List<OrderItemsCommentsBO> commentList) {
+    public void saveComments(String userId, String orderId, List<OrderItemsCommentsReq> commentList) {
         //1. 保存评价
-        for (OrderItemsCommentsBO commentsBO : commentList) {
+        for (OrderItemsCommentsReq commentsBO : commentList) {
             ItemsComments insertItemComments = new ItemsComments();
             insertItemComments.setId(IdUtil.getSnowflakeNextIdStr());
             insertItemComments.setUserId(userId);

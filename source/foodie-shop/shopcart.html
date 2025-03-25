@@ -123,10 +123,10 @@
 										<div class="item-price price-promo-promo">
 											<div class="price-content">
 												<div class="price-line">
-													<em class="price-original">{{cartItem.priceNormal / 100}}</em>
+													<em class="price-original">{{cartItem.priceNormal}}</em>
 												</div>
 												<div class="price-line">
-													<em class="J_Price price-now" tabindex="0">{{cartItem.priceDiscount / 100}}</em>
+													<em class="J_Price price-now" tabindex="0">{{cartItem.priceDiscount}}</em>
 												</div>
 											</div>
 										</div>
@@ -142,7 +142,7 @@
 									</li>
 									<li class="td td-sum">
 										<div class="td-inner">
-											<em tabindex="0" class="J_ItemSum number">{{cartItem.priceDiscount / 100 * cartItem.buyCounts}}</em>
+											<em tabindex="0" class="J_ItemSum number">{{cartItem.priceDiscount * cartItem.buyCounts}}</em>
 										</div>
 									</li>
 									<li class="td td-op">
@@ -180,7 +180,7 @@
 						</div>
 						<div class="price-sum">
 							<span class="txt">合计:</span>
-							<strong class="price">¥<em id="J_Total">{{totalAmount / 100}}</em>元</strong>
+							<strong class="price">¥<em id="J_Total">{{totalAmount}}</em>元</strong>
 						</div>
 						<div class="btn-area" @click="goPay">
 							<a href="javascript:void(0);" id="J_Go" class="submit-btn submit-btn-disabled">

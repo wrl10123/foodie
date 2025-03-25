@@ -1,6 +1,6 @@
 package com.wrl.ccc.api.vo;
 
-import com.wrl.ccc.api.bo.ShopcartBO;
+import com.wrl.ccc.api.req.ShopcartReq;
 import lombok.Data;
 
 import java.util.List;
@@ -9,5 +9,5 @@ import java.util.List;
 public class OrderVO {
     private String orderId;
     private MerchantOrderVO merchantOrderVO;
-    private List<ShopcartBO> toBeRemoveShopcartList;
+    private List<ShopcartReq> toBeRemoveShopcartList;
 }

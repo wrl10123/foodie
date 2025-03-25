@@ -3,6 +3,7 @@ package com.wrl.ccc.core.interceptor;
 import cn.hutool.json.JSONUtil;
 import com.wrl.ccc.api.Result;
 import com.wrl.ccc.controller.BaseController;
+import com.wrl.ccc.core.Const;
 import com.wrl.ccc.core.utils.RedisOperator;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -41,7 +42,7 @@ public class UserTokenInterceptor implements HandlerInterceptor {
         if (StringUtils.isBlank(userId) || StringUtils.isBlank(userToken)) {
             return resultJson(response, "请登录...");
         }
-        String uniqueToken = redisOperator.get(BaseController.REDIS_USER_TOKEN + ":" + userId);
+        String uniqueToken = redisOperator.get(Const.REDIS_USER_TOKEN  + userId);
         if (StringUtils.isBlank(uniqueToken)) {
             return resultJson(response, "请登录...");
         }

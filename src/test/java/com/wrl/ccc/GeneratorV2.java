@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.generator.FastAutoGenerator;
 import com.baomidou.mybatisplus.generator.config.DataSourceConfig;
 import com.baomidou.mybatisplus.generator.config.rules.NamingStrategy;
+import lombok.Data;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
@@ -27,7 +28,7 @@ public class GeneratorV2 {
     /**
      * 数据库信息
      */
-    private static final String DATABASE_IP = "localhost";
+    private static final String DATABASE_IP = "39.108.154.18";
     private static final String DATABASE_PORT = "3306";
     private static final String DATABASE_NAME = "foodie-shop";
     private static final String DATABASE_USERNAME = "root";
@@ -39,7 +40,7 @@ public class GeneratorV2 {
 
     public static void main(String[] args) {
         // 传入需要生成的表名，多个用英文逗号分隔，所有用 all 表示
-        genCode("items");
+        genCode("shopcart");
     }
 
     private static void genCode(String tables) {
@@ -92,8 +93,8 @@ public class GeneratorV2 {
                 //配置 pojo
                 .strategyConfig(builder -> builder.entityBuilder()
                         .enableFileOverride()   //开启覆盖
-                        .idType(IdType.AUTO)    //id自增
-                        .enableLombok()    //开启lombok
+//                        .idType(IdType.AUTO)    //id自增
+                        .enableLombok()
                         .disableSerialVersionUID()
                         .columnNaming(NamingStrategy.underline_to_camel)    //转驼峰
                 )

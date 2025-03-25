@@ -1,9 +1,9 @@
-package com.wrl.ccc.api.bo.center;
+package com.wrl.ccc.api.req.center;
 
 import lombok.Data;
 
 @Data
-public class OrderItemsCommentsBO {
+public class OrderItemsCommentsReq {
 
     private String commentId;
     private String itemId;

@@ -1,6 +1,6 @@
 package com.wrl.ccc.service;
 
-import com.wrl.ccc.api.bo.UserAddressBO;
+import com.wrl.ccc.api.req.UserAddressReq;
 import com.wrl.ccc.repo.pojo.UserAddress;
 
 import java.util.List;
@@ -20,14 +20,14 @@ public interface AddressService {
      *
      * @param userAddressBO
      */
-    void addUserAddress(UserAddressBO userAddressBO);
+    void addUserAddress(UserAddressReq userAddressBO);
 
     /**
      * 修改地址
      *
      * @param userAddressBO
      */
-    void updateUserAddress(UserAddressBO userAddressBO);
+    void updateUserAddress(UserAddressReq userAddressBO);
 
     /**
      * 删除地址
