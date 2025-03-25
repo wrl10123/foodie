@@ -58,7 +58,7 @@ public class MyCommentsServiceImpl implements MyCommentsService {
             insertItemComments.setItemId(commentsBO.getItemId());
             insertItemComments.setItemName(commentsBO.getItemName());
             insertItemComments.setItemSpecId(commentsBO.getItemSpecId());
-            insertItemComments.setSepcName(commentsBO.getItemSpecName());
+            insertItemComments.setSpecName(commentsBO.getItemSpecName());
             insertItemComments.setUpdatedTime(new Date());
             insertItemComments.setCreatedTime(new Date());
             itemsCommentsRepository.save(insertItemComments);
@@ -115,7 +115,7 @@ public class MyCommentsServiceImpl implements MyCommentsService {
         vo.setItemId(e.getItemId());
         vo.setItemName(e.getItemName());
         vo.setItemImg(imgMap.get(e.getItemId()));
-        vo.setSpecName(e.getSepcName());
+        vo.setSpecName(e.getSpecName());
         vo.setCreatedTime(e.getCreatedTime());
         return vo;
     }

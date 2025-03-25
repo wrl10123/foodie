@@ -34,7 +34,7 @@ public class ItemsComments {
     /**
      * 规格名称 可为空
      */
-    private String sepcName;
+    private String specName;
 
     /**
      * 评价等级 1：好评 2：中评 3：差评
