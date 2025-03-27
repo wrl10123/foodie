@@ -85,12 +85,14 @@ public class ShopcartServiceImpl implements ShopcartService {
             1.db有：同一个商品，改数量，以cookie中的数量为准
             2.db没有：新增到db中
          */
+
+        //从db里面拿购物车数据
+        List<Shopcart> dbShopcartList = queryShopcartAll(userId);
+
         //从cookie里面拿购物车数据
         String shopCartCookie = CookieUtils.getCookieValue(request, Const.cookie_shopcart, true);
         List<Shopcart> cookieshopCartList = JSONUtil.toList(shopCartCookie, Shopcart.class);
         if (CollectionUtil.isNotEmpty(cookieshopCartList)) {
-            //从db里面拿购物车数据
-            List<Shopcart> dbShopcartList = queryShopcartAll(userId);
             Map<String, Shopcart> dbMap = dbShopcartList.stream().collect(Collectors.toMap(Shopcart::getSpecId, Function.identity()));
 
             for (Shopcart cookieShopcart : cookieshopCartList) {
@@ -115,9 +117,8 @@ public class ShopcartServiceImpl implements ShopcartService {
                     dbShopcartList.add(shopcart);
                 }
             }
-            String newShopCartData = JSONUtil.toJsonStr(dbShopcartList);
-            CookieUtils.setCookie(request, response, Const.cookie_shopcart, newShopCartData, true);
         }
-
+        String newShopCartData = JSONUtil.toJsonStr(dbShopcartList);
+        CookieUtils.setCookie(request, response, Const.cookie_shopcart, newShopCartData, true);
     }
 }

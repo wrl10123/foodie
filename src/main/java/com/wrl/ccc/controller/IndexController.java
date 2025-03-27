@@ -32,7 +32,7 @@ public class IndexController {
      * 获取首页轮播图列表
      */
     @GetMapping("carousel")
-    public Result carousel() {
+    public Result<List<Carousel>> carousel() {
         List<Carousel> carousels = carouselService.queryAll(StatusEnum.YES.type);
         return Result.ok(carousels);
     }
@@ -41,7 +41,7 @@ public class IndexController {
      * 获取商品分类(一级分类)
      */
     @GetMapping("cats")
-    public Result cats() {
+    public Result<List<Category>> cats() {
         List<Category> categories = categoryService.queryAllRootLevelCat();
         return Result.ok(categories);
     }
@@ -52,10 +52,7 @@ public class IndexController {
      * @param rootCatId 一级分类id
      */
     @GetMapping("subCat/{rootCatId}")
-    public Result subCat(@PathVariable Integer rootCatId) {
-        if (rootCatId == null) {
-            return Result.errorMsg("");
-        }
+    public Result<List<CategoryVO>> subCat(@PathVariable Integer rootCatId) {
         List<CategoryVO> subCatList = categoryService.getSubCatList(rootCatId);
         return Result.ok(subCatList);
     }
@@ -66,11 +63,7 @@ public class IndexController {
      * @param rootCatId 一级分类id
      */
     @GetMapping("sixNewItems/{rootCatId}")
-    public Result sixNewItems(@PathVariable Integer rootCatId) {
-        if (rootCatId == null) {
-            return Result.errorMsg("");
-        }
-
+    public Result<List<SimpleItemVO>> sixNewItems(@PathVariable Integer rootCatId) {
         List<SimpleItemVO> sixNewItemsLazy = categoryService.getSixNewItemsLazy(rootCatId);
         return Result.ok(sixNewItemsLazy);
     }
