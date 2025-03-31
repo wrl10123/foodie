@@ -30,7 +30,7 @@ public class MyOrdersController extends BaseController {
      */
     @PostMapping("query")
     public Result query(@RequestParam("userId") String userId,
-                        @RequestParam("orderStatus") Integer orderStatus,
+                        @RequestParam(value = "orderStatus", defaultValue = "") Integer orderStatus,
                         @RequestParam(value = "keywords", defaultValue = "") String keywords,
                         @RequestParam("page") Integer page,
                         @RequestParam("pageSize") Integer pageSize) {
