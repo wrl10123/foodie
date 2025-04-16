@@ -42,10 +42,11 @@ rm -rf foodie-shop
 cp -r ${front_project}/foodie-center ${tomcat_path}
 cp -r ${front_project}/foodie-shop ${tomcat_path}
 
-echo '$1'
-echo $1
-sed -i 's/localhost/$1/g' ${tomcat_path}/foodie-center/js/common/app.js
-sed -i 's/localhost/$1/g' ${tomcat_path}/foodie-shop/js/common/app.js
+server_ip=$1
+echo ${server_ip}
+echo '${server_ip}'
+sed -i 's/localhost/${server_ip}/g' ${tomcat_path}/foodie-center/js/common/app.js
+sed -i 's/localhost/${server_ip}/g' ${tomcat_path}/foodie-shop/js/common/app.js
 cd ${user_path}/tomcat/bin && sh shutdown.sh
 cd ${user_path}/tomcat/bin && sh startup.sh
 echo "-------------end restart front project"
