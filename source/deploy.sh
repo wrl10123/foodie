@@ -26,7 +26,7 @@ cd ${project_path}/target
 mv ${project_full_name} ${main_path}
 
 echo "=========== start restart.sh ============="
-cd ${main_path}/source && sh restart.sh
+cd ${project_path}/source && sh restart.sh
 echo "=========== end restart.sh =============="
 
 
