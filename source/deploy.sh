@@ -26,12 +26,7 @@ cd ${project_path}/target
 mv ${project_full_name} ${main_path}
 
 echo "=========== start restart.sh ============="
-echo 'the service is restarting......  please check the log file'
-ps -ef | grep ${service_name} | grep -v grep | grep -v '.sh' | awk '{print $2}' | xargs kill -9
-
-cd ${main_path}
-nohup java -jar -Dfile.encoding="UTF-8" -Duser.timezone=GMT+08 ${project_full_name} >> ./../start_${service_name}.log 2>&1 &
-
+cd ${main_path}/source && sh restart.sh
 echo "=========== end restart.sh =============="
 
 
