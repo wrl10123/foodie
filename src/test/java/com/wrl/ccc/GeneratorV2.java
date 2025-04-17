@@ -28,7 +28,7 @@ public class GeneratorV2 {
     /**
      * 数据库信息
      */
-    private static final String DATABASE_IP = "39.108.154.18";
+    private static final String DATABASE_IP = "localhost";
     private static final String DATABASE_PORT = "3306";
     private static final String DATABASE_NAME = "foodie-shop";
     private static final String DATABASE_USERNAME = "root";
