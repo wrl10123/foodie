@@ -16,6 +16,7 @@ public class SysConfig {
     @Data
     public static class Cors {
         private List<String> allowOrigins;
+        private List<String> topAllowOrigins;
     }
 
 

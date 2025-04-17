@@ -25,6 +25,9 @@ public class CorsConfig {
         for (String allowOrigin : sysConfig.getCors().getAllowOrigins()) {
             configuration.addAllowedOrigin(allowOrigin);
         }
+        for (String allowOrigin : sysConfig.getCors().getTopAllowOrigins()) {
+            configuration.addAllowedOriginPattern(allowOrigin);
+        }
 
         //设置是否发送cookie信息
         configuration.setAllowCredentials(true);
