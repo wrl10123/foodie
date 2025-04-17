@@ -6,6 +6,7 @@ redis_pwd: 123456
 
 server:
   port: 8088
+  forward-headers-strategy: native
 
 spring:
   datasource:
