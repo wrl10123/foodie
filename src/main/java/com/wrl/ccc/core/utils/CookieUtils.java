@@ -73,6 +73,7 @@ public final class CookieUtils {
                 if (!"localhost".equals(domainName)) {
                     cookie.setDomain(domainName);
                 }
+                logger.info("cookie设置完成. name={}, value={}, domain={}", cookieName, cookieValue, domainName);
             }
             cookie.setPath("/");
             response.addCookie(cookie);
