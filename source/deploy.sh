@@ -46,6 +46,8 @@ sed -i "s/localhost:8088/api.foodie.ateddy.cn/g" ${tomcat_path}/foodie-shop/js/c
 sed -i "s/localhost:8088/api.foodie.ateddy.cn/g" ${tomcat_path}/foodie-center/js/common/app.js
 sed -i "s/localhost:8080/foodie.ateddy.cn/g" ${tomcat_path}/foodie-shop/js/common/app.js
 sed -i "s/localhost:8080/foodie.ateddy.cn/g" ${tomcat_path}/foodie-center/js/common/app.js
+sed -i "s/localhost/foodie.ateddy.cn/g" ${tomcat_path}/foodie-shop/js/common/app.js
+sed -i "s/localhost/foodie.ateddy.cn/g" ${tomcat_path}/foodie-center/js/common/app.js
 cd ${user_path}/tomcat/bin && sh shutdown.sh
 cd ${user_path}/tomcat/bin && sh startup.sh
 echo "-------------end restart front project"

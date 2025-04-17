@@ -23,9 +23,8 @@ foodie:
   cors:
     # 允许跨域的域名
     allow-origins:
+      - http://localhost:8080
       - http://localhost:8088
-#      - http://foodie.ateddy.cn
-#      - http://api.foodie.ateddy.cn
     top-allow-origins:
       - http://*.ateddy.cn
 
