@@ -42,12 +42,12 @@ rm -rf foodie-shop
 cp -r ${front_project}/foodie-center ${tomcat_path}
 cp -r ${front_project}/foodie-shop ${tomcat_path}
 
-sed -i "s/localhost:8088/api.foodie.ateddy.cn/g" ${tomcat_path}/foodie-shop/js/common/app.js
-sed -i "s/localhost:8088/api.foodie.ateddy.cn/g" ${tomcat_path}/foodie-center/js/common/app.js
-sed -i "s/localhost:8080/foodie.ateddy.cn/g" ${tomcat_path}/foodie-shop/js/common/app.js
-sed -i "s/localhost:8080/foodie.ateddy.cn/g" ${tomcat_path}/foodie-center/js/common/app.js
-sed -i "s/localhost/ateddy.cn/g" ${tomcat_path}/foodie-shop/js/common/app.js
-sed -i "s/localhost/ateddy.cn/g" ${tomcat_path}/foodie-center/js/common/app.js
+sed -i 's/localhost:8088/api.foodie.ateddy.cn/g' ${tomcat_path}/foodie-shop/js/common/app.js
+sed -i 's/localhost:8088/api.foodie.ateddy.cn/g' ${tomcat_path}/foodie-center/js/common/app.js
+sed -i 's/localhost:8080/foodie.ateddy.cn/g' ${tomcat_path}/foodie-shop/js/common/app.js
+sed -i 's/localhost:8080/foodie.ateddy.cn/g' ${tomcat_path}/foodie-center/js/common/app.js
+sed -i 's/"."/".foodie.ateddy.cn"/g' ${tomcat_path}/foodie-shop/js/common/app.js
+sed -i 's/"."/".foodie.ateddy.cn"/g' ${tomcat_path}/foodie-center/js/common/app.js
 cd ${user_path}/tomcat/bin && sh shutdown.sh
 cd ${user_path}/tomcat/bin && sh startup.sh
 echo "-------------end restart front project"
