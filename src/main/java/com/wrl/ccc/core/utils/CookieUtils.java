@@ -89,7 +89,7 @@ public final class CookieUtils {
         String domainName = null;
 
         String serverName = request.getRequestURL().toString();
-        if (serverName == null || serverName.equals("")) {
+        if (serverName.isEmpty()) {
             domainName = "";
         } else {
             serverName = serverName.toLowerCase();

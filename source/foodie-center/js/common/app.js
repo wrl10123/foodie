@@ -3,7 +3,7 @@ window.app = {
     paymentServerUrl: "http://localhost:8080/foodie-shop/",       // 支付中心服务地址
     shopServerUrl: "http://localhost:8080/foodie-shop/",          // 门户网站地址
     centerServerUrl: "http://localhost:8080/foodie-center/",      // 用户中心地址
-    cookieDomain: "",                               // cookie 域
+    cookieDomain: ".",                               // cookie 域
 
     ctx: "/foodie-shop",
 
