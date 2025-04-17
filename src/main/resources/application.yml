@@ -18,6 +18,13 @@ spring:
       host: ${redis_host}
       password: ${redis_pwd}
 
+foodie:
+  # 跨域配置
+  cors:
+    # 允许跨域的域名
+    allow-origins:
+      - http://localhost:8088
+      - http://api.foodie.ateddy.cn:8088
 
 pay:
   domain: https://ateddy.cn
