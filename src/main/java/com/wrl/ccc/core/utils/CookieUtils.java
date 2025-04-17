@@ -90,7 +90,7 @@ public final class CookieUtils {
         String domainName = null;
 
         String serverName = request.getRequestURL().toString();
-        logger.debug("serverName={}", serverName);
+        logger.info("----------- serverName={}", serverName);
         if (serverName.isEmpty()) {
             domainName = "";
         } else {
