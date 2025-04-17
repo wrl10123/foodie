@@ -80,24 +80,26 @@ public class ShopcartServiceImpl implements ShopcartService {
 
     @Override
     public void syncShopcart(String userId, HttpServletRequest request, HttpServletResponse response) {
-        /*
-            cookie中的购物车不为空，才需要同步
-            1.db有：同一个商品，改数量，以cookie中的数量为准
-            2.db没有：新增到db中
-         */
         //从cookie里面拿购物车数据
         String shopCartCookie = CookieUtils.getCookieValue(request, Const.cookie_shopcart, true);
         List<Shopcart> cookieshopCartList = JSONUtil.toList(shopCartCookie, Shopcart.class);
-        if (CollectionUtil.isNotEmpty(cookieshopCartList)) {
-            //从db里面拿购物车数据
-            List<Shopcart> dbShopcartList = queryShopcartAll(userId);
-            Map<String, Shopcart> dbMap = dbShopcartList.stream().collect(Collectors.toMap(Shopcart::getSpecId, Function.identity()));
 
+        //从db里面拿购物车数据
+        List<Shopcart> dbShopcartList = queryShopcartAll(userId);
+
+        if (CollectionUtil.isEmpty(cookieshopCartList)) {
+            // 1.cookie为空，db不为空。将db中的数据同步到cookie
+            if (CollectionUtil.isNotEmpty(dbShopcartList)) {
+                String newShopCartData = JSONUtil.toJsonStr(dbShopcartList);
+                CookieUtils.setCookie(request, response, Const.cookie_shopcart, newShopCartData, true);
+            }
+        } else {
+            Map<String, Shopcart> dbMap = dbShopcartList.stream().collect(Collectors.toMap(Shopcart::getSpecId, Function.identity()));
             for (Shopcart cookieShopcart : cookieshopCartList) {
                 Shopcart dbShopcart = dbMap.get(cookieShopcart.getSpecId());
+                // 2.cookie不为空，db也不为空：同一个商品，改数量，以cookie中的数量为准
                 if (dbShopcart != null) {
                     if (!Objects.equals(cookieShopcart.getBuyCounts(), dbShopcart.getBuyCounts())) {
-                        //改数量，以cookie中为准
                         shopcartRepository.lambdaUpdate()
                                 .eq(Shopcart::getShopcartId, cookieShopcart.getShopcartId())
                                 .set(Shopcart::getBuyCounts, cookieShopcart.getBuyCounts())
@@ -106,7 +108,7 @@ public class ShopcartServiceImpl implements ShopcartService {
                                 .update();
                     }
                 } else {
-                    //新增到db
+                    // 3.cookie不为空，db为空：新增到db中
                     Shopcart shopcart = new Shopcart();
                     BeanUtils.copyProperties(cookieShopcart, shopcart);
                     shopcart.setUserId(userId);
