@@ -51,6 +51,26 @@ window.app = {
         if (r != null) return decodeURI(r[2]); return null;             //返回参数值
     },
 
+    //------- 用户
+    /**
+     * 从cookie中获取用户信息
+     */
+    getUserInfo: function() {
+        var userCookie = this.getCookie("user");
+        if (userCookie != null && userCookie != undefined && userCookie != '') {
+            var userInfoStr = decodeURIComponent(userCookie);
+            // console.log(userInfo);
+            if (userInfoStr != null && userInfoStr != undefined && userInfoStr != '') {
+                var userInfo = JSON.parse(userInfoStr);
+                // 判断是否是一个对象
+                if ( typeof(userInfo)  == "object" ) {
+                    return userInfo;
+                }
+            }
+        }
+    },
+
+    //------- 购物车
     /**
 	 * 构建购物车商品对象
 	 */
@@ -121,6 +141,24 @@ window.app = {
         }
         return foodieShopcart.length;
     },
+
+//    getShopcartItemCounts() {
+//        var userInfo = this.getUserInfo();
+//        if (userInfo != null && userInfo != undefined) {
+//            axios.defaults.withCredentials = true;
+//            axios.post(this.serverUrl + '/shopcart/count?userId=' + userInfo.id, {})
+//                .then(res => {
+//                    if (res.data.status == 200) {
+//                        return res.data.data;
+//                    } else if (res.data.status == 500) {
+//                        alert(res.data.msg);
+//                    }
+//                });
+//        }
+//        // 未登录，购物车默认0个
+//        return 0;
+//    },
+
 
     /**
      * 获得购物车列表
