@@ -17,7 +17,7 @@ public interface CustomItemsCommentsMapper {
             "    ic.content as content," +
             "    ic.item_id as itemId," +
             "    ic.item_name as itemName," +
-            "    ic.sepc_name as specName," +
+            "    ic.spec_name as specName," +
             "    ic.created_time as createdTime," +
             "    ii.url as itemImg" +
             " FROM" +
