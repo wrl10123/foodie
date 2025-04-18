@@ -14,6 +14,11 @@ import java.util.List;
 public interface ShopcartService {
 
     /**
+     * 查询购物车总数
+     */
+    Result<Integer> getShopcartCount(String userId);
+
+    /**
      * 查询购物车列表
      */
     PageDto<Shopcart> listShopcart(PageReq<QueryShopcartReq> req);

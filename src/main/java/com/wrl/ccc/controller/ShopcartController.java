@@ -21,17 +21,26 @@ import org.springframework.web.bind.annotation.RestController;
  * 3. 在未登录且购物车有商品时，用户登录成功，会将cookie中的商品和redis中的商品进行汇总，相同商品以cookie中的为准
  */
 @Slf4j
-@AllArgsConstructor
 @RestController
 @RequestMapping("shopcart")
+@AllArgsConstructor
 public class ShopcartController {
 
     private final ShopcartService shopcartService;
 
     /**
+     * 获取购物车数量
+     */
+    @PostMapping("count")
+    public Result<Integer> count(@RequestParam String userId) {
+        if (StringUtils.isBlank(userId)) {
+            return Result.errorMsg("未登录");
+        }
+        return shopcartService.getShopcartCount(userId);
+    }
+
+    /**
      * 添加商品到购物车
-     * <p>
-     * 用户未登录，不会请求刀次接口
      */
     @PostMapping("add")
     public Result<String> carousel(@RequestParam String userId,
@@ -56,3 +65,5 @@ public class ShopcartController {
         return shopcartService.delShopcart(userId, itemSpecId);
     }
 }
+
+

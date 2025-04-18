@@ -36,6 +36,12 @@ public class ShopcartServiceImpl implements ShopcartService {
     private final ShopcartRepository shopcartRepository;
 
     @Override
+    public Result<Integer> getShopcartCount(String userId) {
+        Long count = shopcartRepository.lambdaQuery().eq(Shopcart::getUserId, userId).count();
+        return Result.ok(Math.toIntExact(count));
+    }
+
+    @Override
     public PageDto<Shopcart> listShopcart(PageReq<QueryShopcartReq> req) {
         IPage<Shopcart> pageData = shopcartRepository.pageShopcart(req.getPageNo(), req.getPageSize(), req.getParams());
         return PageDto.of(pageData.getTotal(), pageData.getRecords());
